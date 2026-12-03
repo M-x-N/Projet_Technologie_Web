@@ -37,9 +37,24 @@ class ZoneGeo {
     ville : String
 }
 
+class CriteresRecherche {
+    motsCles : Set<String>
+    zone : ZoneGeo [0..1]
+    etat : Etat [*]
+    modeRemise : ModeRemise [*]
+}
+
+class RechercheSauvegardee {
+    nom : String
+    notificationsActivees : boolean
+    dateDerniereVerif : LocalDateTime
+}
+
 Annonce "1..1" *--> "1..1" ZoneGeo
 Annonce "0..*" --> "1..1" Etat
 Annonce "0..*" --> "1..1" Utilisateur : auteur
 Annonce "0..*" --> "1..*" ModeRemise
-Annonce "0..*" --> "1..1" Statut
+Annonce "0..*" --> "1..1" StatutAnnonce
+RechercheSauvegardee "1..1" *--> "1..1" CriteresRecherche
+RechercheSauvegardee "0..*" --> "1..1" Utilisateur : proprietaire
 @enduml
