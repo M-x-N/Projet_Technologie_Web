@@ -1,79 +1,89 @@
 @startuml Architecture
-class Annonce {
-    titre : String
-    description : String
-    datePublication : LocalDateTime
-    motsCles : Set<String>
+title Modèle de données — plateforme de dons
+
+package compte {
+    class Utilisateur {
+        username : String
+        email : String
+        passwordHash : String
+    }
 }
 
-class Utilisateur {
-    username : String
-    email : String
-    passwordHash : String
+package annonce {
+    class Annonce {
+        titre : String
+        description : String
+        datePublication : LocalDateTime
+        motsCles : Set<String>
+    }
+
+    class ZoneGeo {
+        pays : String
+        region : String
+        ville : String
+    }
+
+    enum Etat {
+        NEUF
+        TRES_BON_ETAT
+        BON_ETAT
+        USE
+        POUR_PIECES
+    }
+
+    enum ModeRemise {
+        MAIN_PROPRE
+        ENVOI
+    }
+
+    enum StatutAnnonce {
+        DISPONIBLE
+        RESERVEE
+        DONNEE
+    }
 }
 
-enum ModeRemise {
-    MAIN_PROPRE
-    ENVOI
+package recherche {
+    class CriteresRecherche {
+        motsCles : Set<String>
+        zone : ZoneGeo [0..1]
+        etats : Etat [*]
+        modesRemise : ModeRemise [*]
+    }
+
+    class RechercheSauvegardee {
+        nom : String
+        notificationsActivees : boolean
+        dateDerniereVerification : LocalDateTime
+    }
+
+    class Notification {
+        dateCreation : LocalDateTime
+        lue : boolean
+    }
 }
 
-enum Etat {
-    NEUF
-    TRES_BON_ETAT
-    BON_ETAT
-    USE
-    POUR_PIECES
-}
+package echange {
+    class Favori {
+        dateAjout : LocalDateTime
+    }
 
-enum StatutAnnonce {
-    DISPONIBLE
-    RESERVEE
-    DONNEE
-}
+    class Lot {
+        titre : String
+        description : String
+        dateCreation : LocalDateTime
+        /statut : StatutAnnonce
+    }
 
-class ZoneGeo {
-    pays : String
-    region : String
-    ville : String
-}
+    class Conversation {
+        dateCreation : LocalDateTime
+    }
 
-class CriteresRecherche {
-    motsCles : Set<String>
-    zone : ZoneGeo [0..1]
-    etats : Etat [*]
-    modesRemise : ModeRemise [*]
-}
-
-class RechercheSauvegardee {
-    nom : String
-    notificationsActivees : boolean
-    dateDerniereVerification : LocalDateTime
-}
-
-class Notification {
-    dateCreation : LocalDateTime
-    lue : boolean
-}
-
-class Favori {
-    dateAjout : LocalDateTime
-}
-
-class Lot {
-    titre : String
-    description : String
-    dateCreation : LocalDateTime
-    /statut : StatutAnnonce
-}
-
-class Conversation {
-    dateCreation : LocalDateTime
-}
-
-class Message {
-    contenu : String
-    dateEnvoi : LocalDateTime
-    lu : boolean
+    class Message {
+        contenu : String
+        dateEnvoi : LocalDateTime
+        lu : boolean
+    }
 }
 
 Annonce "1..1" *--> "1..1" ZoneGeo
