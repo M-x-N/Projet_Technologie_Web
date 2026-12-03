@@ -1,0 +1,45 @@
+@startuml Architecture
+class Annonce {
+    titre : String
+    description : String
+    datePublication : LocalDateTime
+    motsCles : Set<String>
+}
+
+class Utilisateur {
+    username : String
+    email : String
+    passwordHash : String
+}
+
+enum ModeRemise {
+    MAIN_PROPRE
+    ENVOI
+}
+
+enum Etat {
+    NEUF
+    TRES_BON_ETAT
+    BON_ETAT
+    USE
+    POUR_PIECES
+}
+
+enum StatutAnnonce {
+    DISPONIBLE
+    RESERVEE
+    DONNEE
+}
+
+class ZoneGeo {
+    pays : String
+    region : String
+    ville : String
+}
+
+Annonce "1..1" *--> "1..1" ZoneGeo
+Annonce "0..*" --> "1..1" Etat
+Annonce "0..*" --> "1..1" Utilisateur : auteur
+Annonce "0..*" --> "1..*" ModeRemise
+Annonce "0..*" --> "1..1" Statut
+@enduml
