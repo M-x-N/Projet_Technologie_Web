@@ -70,7 +70,21 @@ Lancer l'application :
 ./mvnw spring-boot:run
 ```
 
-L'application accessible sur <http://localhost:8080>.
+Application accessible sur <http://localhost:8080>.
+
+Avec le profil prod (variables `DB_URL`, `DB_USER`, `DB_PASSWORD` définies) :
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
+```
+
+Si [just](https://just.systems) installé,
+
+- le `justfile` ajoute les commandes raccourcis :
+  - `just dev`
+  - `just prod`
+  - `just test`
+  - `just build`.
 
 Compiler et exécuter le jar :
 
@@ -87,10 +101,25 @@ Lancer les tests :
 
 ## Configuration
 
-TODO : dans `src/main/resources/application.properties`, complétée par des profils Spring :
+Configuration commune dans `src/main/resources/application.properties`, complétée par des profils Spring :
 
-- `dev`, H2 et console H2, Développement local
-- `prod`,PostgreSQL, Déploiement
+| Profil         | Fichier                       | Usage                                                                                                                 |
+| -------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `dev` (défaut) | `application-dev.properties`  | Développement local : base H2 en mémoire, console H2 (`/h2-console`), schéma recréé à chaque démarrage                |
+| `prod`         | `application-prod.properties` | Déploiement : PostgreSQL, schéma validé (jamais modifié automatiquement), sessions en base, derrière un reverse proxy |
+
+Le profil prod se règle par variables d'environnement :
+
+| Variable                                               | Rôle                                                        | Obligatoire |
+| ------------------------------------------------------ | ----------------------------------------------------------- | ----------- |
+| `DB_URL`                                               | URL JDBC, par exemple `jdbc:postgresql://localhost:5432/tp` | oui         |
+| `DB_USER`                                              | Utilisateur de la base                                      | oui         |
+| `DB_PASSWORD`                                          | Mot de passe de la base                                     | oui         |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD` | Serveur SMTP pour les notifications                         | non         |
+
+Reverse proxy : en prod, `server.forward-headers-strategy=framework` fait lire à l'application les en-têtes `X-Forwarded-*` ; le HTTPS est géré en amont.
+
+Tant que la configuration de sécurité n'est pas écrite (phase M2), Spring Security protège toutes les pages, y compris `/h2-console`.
 
 ## Architecture
 
@@ -115,7 +144,7 @@ Organisation :
 | Recherche d'annonces    | `/annonces?motsCles=…&zone=…&etat=…`             | `GET`                          | `text/html`, `application/hal+json` |
 | Lots                    | `/lots`, `/lots/{id}`                            | `GET`, `POST`, `PUT`, `DELETE` | `text/html`, `application/hal+json` |
 | Favoris                 | `/favoris`                                       | `GET`, `POST`, `DELETE`        | `text/html`, `application/hal+json` |
-| Recherches sauvegardées | `/recherches-sauvegardees`                       | `GET`, `POST`, `DELETE`        | `text/html`, `application/hal+json` |
+| Recherches sauvegardées | `/recherches`                                    | `GET`, `POST`, `DELETE`        | `text/html`, `application/hal+json` |
 | Conversations           | `/conversations`, `/conversations/{id}/messages` | `GET`, `POST`                  | `text/html`, `application/hal+json` |
 | Compte                  | `/compte` (inscription, connexion)               | `GET`, `POST`                  | `text/html`                         |
 
