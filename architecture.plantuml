@@ -50,6 +50,15 @@ class RechercheSauvegardee {
     dateDerniereVerif : LocalDateTime
 }
 
+class Notification {
+    dateCreation : LocalDateTime
+}
+
+enum EtatNotification {
+    LUE
+    NON_LUE
+}
+
 Annonce "1..1" *--> "1..1" ZoneGeo
 Annonce "0..*" --> "1..1" Etat
 Annonce "0..*" --> "1..1" Utilisateur : auteur
@@ -57,4 +66,12 @@ Annonce "0..*" --> "1..*" ModeRemise
 Annonce "0..*" --> "1..1" StatutAnnonce
 RechercheSauvegardee "1..1" *--> "1..1" CriteresRecherche
 RechercheSauvegardee "0..*" --> "1..1" Utilisateur : proprietaire
+Notification "0..*" --> "1..1" Annonce : annonce
+Notification "0..*" --> "1..1" RechercheSauvegardee : recherche
+Notification "0..*" --> "1..1" EtatNotification
+
+note bottom of Notification
+  Destinataire = proprietaire de la recherche.
+  Au plus une notification par couple (recherche, annonce).
+end note
 @enduml
