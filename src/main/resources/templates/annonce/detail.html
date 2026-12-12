@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head(${annonce.titre})}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <article>
+            <h1 th:text="${annonce.titre}">Titre</h1>
+            <p>
+                <span th:text="#{'statut.' + ${annonce.statut}}">Statut</span>
+                — publiée le <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy à HH:mm')}">date</span>
+            </p>
+            <p th:text="${annonce.description}">Description</p>
+
+            <dl>
+                <dt>État</dt>
+                <dd th:text="#{'etat.' + ${annonce.etat}}">État</dd>
+                <dt>Zone</dt>
+                <dd th:text="|${annonce.zone?.ville}, ${annonce.zone?.region}, ${annonce.zone?.pays}|">Zone</dd>
+                <dt>Remise</dt>
+                <dd>
+                    <span th:each="mode, iter : ${annonce.modesRemise}"
+                        th:text="#{'modeRemise.' + ${mode}} + (${iter.last} ? '' : ', ')">Mode</span>
+                </dd>
+                <dt>Mots-clés</dt>
+                <dd>
+                    <span th:each="mot, iter : ${annonce.motsCles}" th:text="${mot} + (${iter.last} ? '' : ', ')">mot</span>
+                </dd>
+            </dl>
+
+            <div th:replace="~{annonce/actions :: actions(${annonce})}"></div>
+        </article>
+
+        <p><a th:href="@{/annonces}">Toutes les annonces</a></p>
+    </main>
+</body>
+
+</html>

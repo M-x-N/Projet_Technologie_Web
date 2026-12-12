@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Annonces')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Annonces</h1>
+
+        <p th:if="${annonces.empty}">Aucune annonce pour le moment.</p>
+
+        <ul th:unless="${annonces.empty}">
+            <li th:each="annonce : ${annonces}">
+                <a th:href="@{/annonces/{id}(id=${annonce.id})}" th:text="${annonce.titre}">Titre</a>
+                — <span th:text="${annonce.zone?.ville}">Ville</span>
+                — <span th:text="#{'etat.' + ${annonce.etat}}">État</span>
+                — <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy')}">Date</span>
+            </li>
+        </ul>
+
+        <nav th:if="${annonces.totalPages > 1}">
+            <a th:if="${annonces.hasPrevious()}" th:href="@{/annonces(page=${annonces.number - 1})}">Précédentes</a>
+            <span th:text="|Page ${annonces.number + 1} sur ${annonces.totalPages}|">Page</span>
+            <a th:if="${annonces.hasNext()}" th:href="@{/annonces(page=${annonces.number + 1})}">Suivantes</a>
+        </nav>
+    </main>
+</body>
+
+</html>
