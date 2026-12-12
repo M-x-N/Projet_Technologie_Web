@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:fragment="head(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${titre} — Plateforme de dons|">Plateforme de dons</title>
+</head>
+
+<body>
+    <header th:fragment="navigation">
+        <nav>
+            <a th:href="@{/annonces}">Annonces</a>
+        </nav>
+    </header>
+</body>
+
+</html>
