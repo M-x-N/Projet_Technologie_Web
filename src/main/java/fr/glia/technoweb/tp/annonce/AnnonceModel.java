@@ -11,9 +11,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 
 /**
- * Représentation JSON/HAL d'une annonce. L'annonce est identifiée par son lien
- * "self", pas par son id. Dans une collection, la représentation est résumée
- * (sans mots-clés ni modes de remise) : le lien "self" mène à la version complète.
+ * Représentation HAL d'une annonce. Pas d'id exposé, on passe par le lien self.
+ * Dans les listes on renvoie une version résumée (sans les collections).
  */
 @Getter
 @Relation(collectionRelation = "annonces", itemRelation = "annonce")
@@ -29,7 +28,7 @@ public class AnnonceModel extends RepresentationModel<AnnonceModel> {
     private final Set<String> motsCles;
     private final Set<ModeRemise> modesRemise;
 
-    /** Non privé : linkTo(methodOn(...)) crée un proxy de ce type pour construire les liens. */
+    // pas private : methodOn() doit pouvoir créer un proxy de cette classe
     AnnonceModel(Annonce annonce, boolean complet) {
         this.titre = annonce.getTitre();
         this.description = annonce.getDescription();

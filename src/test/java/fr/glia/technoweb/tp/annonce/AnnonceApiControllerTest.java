@@ -19,10 +19,6 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * Tests fonctionnels de la représentation HAL : mêmes URL que les pages HTML,
- * autre en-tête Accept.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser

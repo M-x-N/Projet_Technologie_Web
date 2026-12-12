@@ -8,9 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
-/**
- * Règles métier des annonces, partagées par les représentations HTML et HAL.
- */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -20,14 +17,13 @@ public class AnnonceService {
 
     private final AnnonceRepository annonceRepository;
 
-    /** Annonces les plus récentes d'abord (l'id départage les dates égales). */
     public Page<Annonce> lister(int page) {
+        // plus récentes en premier, l'id départage les dates identiques
         PageRequest requete = PageRequest.of(Math.max(page, 0), TAILLE_PAGE,
                 Sort.by(Sort.Direction.DESC, "datePublication", "id"));
         return annonceRepository.findAll(requete);
     }
 
-    /** Annonce complète (mots-clés et modes de remise chargés). */
     public Annonce trouver(Long id) {
         return annonceRepository.findDetailById(id)
                 .orElseThrow(() -> new AnnonceIntrouvableException(id));

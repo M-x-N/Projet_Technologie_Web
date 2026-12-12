@@ -14,9 +14,7 @@ import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * Annonces de démonstration, chargées au démarrage en profil dev si la base est vide.
- */
+// données de démo, insérées au démarrage en dev si la base est vide
 @Slf4j
 @Component
 @Profile("dev")

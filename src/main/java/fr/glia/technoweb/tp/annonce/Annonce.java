@@ -29,7 +29,7 @@ public class Annonce {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Verrouillage optimiste ; servira aussi de base aux ETag (M10). */
+    // verrouillage optimiste, sert aussi pour l'ETag
     @Version
     private Long version;
 

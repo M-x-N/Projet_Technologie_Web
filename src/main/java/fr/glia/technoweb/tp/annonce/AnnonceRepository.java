@@ -7,10 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface AnnonceRepository extends JpaRepository<Annonce, Long> {
 
-    /**
-     * Charge l'annonce avec ses collections en une requête : la vue est rendue
-     * hors transaction (open-in-view désactivé), le chargement paresseux y échouerait.
-     */
+    // collections chargées tout de suite car open-in-view est désactivé
     @EntityGraph(attributePaths = { "motsCles", "modesRemise" })
     Optional<Annonce> findDetailById(Long id);
 }

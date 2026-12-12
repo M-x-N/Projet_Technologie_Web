@@ -10,10 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import lombok.RequiredArgsConstructor;
 
-/**
- * Représentation HTML des annonces. La représentation HAL sera servie
- * sur les mêmes URL, selon l'en-tête Accept.
- */
+// pages HTML des annonces, la version HAL est dans AnnonceApiController
 @Controller
 @RequestMapping("/annonces")
 @RequiredArgsConstructor

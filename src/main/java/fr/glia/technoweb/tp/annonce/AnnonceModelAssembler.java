@@ -6,20 +6,15 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 import org.springframework.hateoas.server.RepresentationModelAssembler;
 import org.springframework.stereotype.Component;
 
-/**
- * Construit les représentations HAL d'une annonce et leurs liens. Les URL sont
- * déduites des contrôleurs (linkTo/methodOn) : aucune URL n'est écrite en dur.
- */
 @Component
 class AnnonceModelAssembler implements RepresentationModelAssembler<Annonce, AnnonceModel> {
 
-    /** Version résumée, utilisée dans les collections. */
+    // version résumée, pour les listes
     @Override
     public AnnonceModel toModel(Annonce annonce) {
         return ajouterLiens(AnnonceModel.resume(annonce), annonce);
     }
 
-    /** Version complète, pour GET /annonces/{id}. */
     AnnonceModel toCompleteModel(Annonce annonce) {
         return ajouterLiens(AnnonceModel.complet(annonce), annonce);
     }
