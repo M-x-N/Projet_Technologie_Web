@@ -20,10 +20,10 @@ public class AnnonceService {
 
     private final AnnonceRepository annonceRepository;
 
-    /** Annonces les plus récentes d'abord. */
+    /** Annonces les plus récentes d'abord (l'id départage les dates égales). */
     public Page<Annonce> lister(int page) {
         PageRequest requete = PageRequest.of(Math.max(page, 0), TAILLE_PAGE,
-                Sort.by(Sort.Direction.DESC, "datePublication"));
+                Sort.by(Sort.Direction.DESC, "datePublication", "id"));
         return annonceRepository.findAll(requete);
     }
 
