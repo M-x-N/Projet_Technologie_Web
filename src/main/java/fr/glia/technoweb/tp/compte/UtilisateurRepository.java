@@ -10,5 +10,7 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> 
 
     Optional<Utilisateur> findByEmail(String email);
 
+    boolean existsByUsername(String username);
+
     boolean existsByEmail(String email);
 }

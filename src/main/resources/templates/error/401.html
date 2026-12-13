@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Authentification requise')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Authentification requise</h1>
+        <p>Vous devez être connecté pour accéder à cette page.</p>
+        <p><a th:href="@{/annonces}">Retour aux annonces</a></p>
+    </main>
+</body>
+
+</html>
