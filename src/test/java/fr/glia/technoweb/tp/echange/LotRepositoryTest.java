@@ -63,7 +63,7 @@ public class LotRepositoryTest {
     }
 
     private Annonce nouvelleAnnonce(String titre) {
-        return new Annonce(titre, "Description de " + titre, Etat.BON_ETAT,
+        return new Annonce(donneur, titre, "Description de " + titre, Etat.BON_ETAT,
                 new ZoneGeo("Clermont-Ferrand", "Auvergne-Rhône-Alpes", "France"),
                 Set.of("enfant"), Set.of(ModeRemise.MAIN_PROPRE));
     }

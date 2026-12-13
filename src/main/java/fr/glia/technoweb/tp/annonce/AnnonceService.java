@@ -18,10 +18,14 @@ public class AnnonceService {
     private final AnnonceRepository annonceRepository;
 
     public Page<Annonce> lister(int page) {
+        return rechercher(CriteresRecherche.aucun(), page);
+    }
+
+    public Page<Annonce> rechercher(CriteresRecherche criteres, int page) {
         // plus récentes en premier, l'id départage les dates identiques
         PageRequest requete = PageRequest.of(Math.max(page, 0), TAILLE_PAGE,
                 Sort.by(Sort.Direction.DESC, "datePublication", "id"));
-        return annonceRepository.findAll(requete);
+        return annonceRepository.findAll(AnnonceSpecifications.depuis(criteres), requete);
     }
 
     public Annonce trouver(Long id) {

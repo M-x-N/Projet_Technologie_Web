@@ -1,0 +1,19 @@
+# Conventions d'édition communes (https://editorconfig.org)
+# IntelliJ les applique nativement ; VS Code avec l'extension EditorConfig.EditorConfig.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{java,html}]
+indent_style = space
+indent_size = 4
+
+[*.cmd]
+end_of_line = crlf
+
+[*.md]
+trim_trailing_whitespace = false

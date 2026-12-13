@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -18,6 +19,9 @@ import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+
+import fr.glia.technoweb.tp.compte.Utilisateur;
+import fr.glia.technoweb.tp.compte.UtilisateurRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -30,20 +34,31 @@ class AnnonceApiControllerTest {
     @Autowired
     private AnnonceRepository annonceRepository;
 
+    @Autowired
+    private UtilisateurRepository utilisateurRepository;
+
+    private Utilisateur utilisateur;
+
+    @BeforeEach
+    void creerUtilisateur() {
+        utilisateur = utilisateurRepository.save(new Utilisateur("alice", "alice@example.org", "hash"));
+    }
+
     @AfterEach
     void nettoyer() {
         annonceRepository.deleteAll();
+        utilisateurRepository.deleteAll();
     }
 
-    private Annonce enregistrer(String titre) {
+    private Annonce enregistrer(Utilisateur utilisateur, String titre) {
         ZoneGeo zone = new ZoneGeo("Clermont-Ferrand", "Auvergne-Rhône-Alpes", "France");
-        return annonceRepository.save(new Annonce(titre, "Vélo pour enfant en bon état", Etat.BON_ETAT,
+        return annonceRepository.save(new Annonce(utilisateur, titre, "Vélo pour enfant en bon état", Etat.BON_ETAT,
                 zone, Set.of("velo", "enfant"), Set.of(ModeRemise.MAIN_PROPRE)));
     }
 
     @Test
     void leDetailEstServiEnHalAvecSesLiens() throws Exception {
-        Annonce annonce = enregistrer("Vélo enfant");
+        Annonce annonce = enregistrer(utilisateur, "Vélo enfant");
 
         mockMvc.perform(get("/annonces/{id}", annonce.getId()).accept(MediaTypes.HAL_JSON))
                 .andExpect(status().isOk())
@@ -55,13 +70,14 @@ class AnnonceApiControllerTest {
                 .andExpect(jsonPath("$.motsCles", containsInAnyOrder("velo", "enfant")))
                 .andExpect(jsonPath("$.modesRemise", containsInAnyOrder("MAIN_PROPRE")))
                 .andExpect(jsonPath("$._links.self.href", endsWith("/annonces/" + annonce.getId())))
-                .andExpect(jsonPath("$._links.annonces.href", endsWith("/annonces")));
+                .andExpect(jsonPath("$._links.annonces.href", endsWith("/annonces")))
+                .andExpect(jsonPath("$.auteur").value("alice"));
     }
 
     @Test
     void laListeEstServieEnHalAvecPagination() throws Exception {
-        enregistrer("Vélo enfant");
-        enregistrer("Canapé");
+        enregistrer(utilisateur, "Vélo enfant");
+        enregistrer(utilisateur, "Canapé");
 
         mockMvc.perform(get("/annonces").accept(MediaTypes.HAL_JSON))
                 .andExpect(status().isOk())
@@ -74,7 +90,7 @@ class AnnonceApiControllerTest {
 
     @Test
     void leJsonSimpleEstAussiAccepte() throws Exception {
-        Annonce annonce = enregistrer("Vélo enfant");
+        Annonce annonce = enregistrer(utilisateur, "Vélo enfant");
 
         mockMvc.perform(get("/annonces/{id}", annonce.getId()).accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
