@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Mes favoris')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Mes favoris</h1>
+        <p th:if="${annonces.empty}">Aucun favori pour le moment.</p>
+        <ul th:unless="${annonces.empty}">
+            <li th:each="annonce : ${annonces}">
+                <a th:href="@{/annonces/{id}(id=${annonce.id})}" th:text="${annonce.titre}">Titre</a>
+                — <span th:text="${annonce.zone?.ville}">Ville</span>
+                — <span th:text="#{'statut.' + ${annonce.statut}}">Statut</span>
+            </li>
+        </ul>
+    </main>
+</body>
+
+</html>

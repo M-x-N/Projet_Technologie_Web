@@ -3,8 +3,11 @@ package fr.glia.technoweb.tp.echange;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
+
 import java.util.Set;
 
+import org.hibernate.Hibernate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,5 +69,52 @@ public class FavoriRepositoryTest {
 
         assertThatThrownBy(() -> favoriRepository.saveAndFlush(new Favori(utilisateur, annonce)))
                 .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private Annonce autreAnnonce() {
+        return entityManager.persist(new Annonce(utilisateur, "Canapé", "Canapé deux places", Etat.BON_ETAT,
+                new ZoneGeo("Riom", "Auvergne-Rhône-Alpes", "France"), Set.of("canape"),
+                Set.of(ModeRemise.MAIN_PROPRE)));
+    }
+
+    @Test
+    public void favorisDUnUtilisateurSontListesDuPlusRecentAuPlusAncienAvecLeurAnnonce() {
+        Annonce canape = autreAnnonce();
+        favoriRepository.save(new Favori(utilisateur, annonce));
+        favoriRepository.saveAndFlush(new Favori(utilisateur, canape));
+        entityManager.clear();
+
+        List<Favori> favoris = favoriRepository.findByUtilisateurUsernameOrderByDateAjoutDescIdDesc("alice");
+
+        assertThat(favoris).extracting(f -> f.getAnnonce().getTitre()).containsExactly("Canapé", "Vélo enfant");
+        assertThat(favoris).allSatisfy(f -> assertThat(Hibernate.isInitialized(f.getAnnonce())).isTrue());
+    }
+
+    @Test
+    public void favorisDUnAutreUtilisateurNeSontPasListes() {
+        Utilisateur bob = entityManager.persist(new Utilisateur("bob", "bob@example.org", "hash"));
+        favoriRepository.saveAndFlush(new Favori(bob, annonce));
+        entityManager.clear();
+
+        assertThat(favoriRepository.findByUtilisateurUsernameOrderByDateAjoutDescIdDesc("alice")).isEmpty();
+    }
+
+    @Test
+    public void identifiantsDesAnnoncesFavoritesSontRetrouvesParPseudo() {
+        favoriRepository.saveAndFlush(new Favori(utilisateur, annonce));
+        entityManager.clear();
+
+        assertThat(favoriRepository.idsAnnoncesDeUtilisateur("alice")).containsExactly(annonce.getId());
+        assertThat(favoriRepository.idsAnnoncesDeUtilisateur("bob")).isEmpty();
+    }
+
+    @Test
+    public void favoriSeSupprimeParPseudoEtAnnonce() {
+        favoriRepository.saveAndFlush(new Favori(utilisateur, annonce));
+        entityManager.clear();
+
+        assertThat(favoriRepository.deleteByUtilisateurUsernameAndAnnonceId("bob", annonce.getId())).isZero();
+        assertThat(favoriRepository.deleteByUtilisateurUsernameAndAnnonceId("alice", annonce.getId())).isEqualTo(1);
+        assertThat(favoriRepository.existsByUtilisateurUsernameAndAnnonceId("alice", annonce.getId())).isFalse();
     }
 }
