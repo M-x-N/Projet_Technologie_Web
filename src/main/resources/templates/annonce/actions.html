@@ -2,8 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
 
 <body>
-    <!-- à compléter côté échanges : favori, contacter, ajouter à un lot -->
-    <div th:fragment="actions(annonce)"></div>
+    <!-- à compléter côté échanges : contacter, ajouter à un lot -->
+    <div th:fragment="actions(annonce)">
+        <form th:replace="~{favori/bouton :: bouton(${annonce})}"></form>
+    </div>
 </body>
 
 </html>

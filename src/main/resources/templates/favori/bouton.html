@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<body>
+    <!-- idsFavoris est null pour un visiteur anonyme (voir FavorisAdvice) -->
+    <form th:fragment="bouton(annonce)" th:if="${idsFavoris != null}" method="post"
+        th:action="${idsFavoris.contains(annonce.id)} ? @{/favoris/{id}/retrait(id=${annonce.id})} : @{/favoris/{id}(id=${annonce.id})}">
+        <button type="submit"
+            th:text="${idsFavoris.contains(annonce.id)} ? 'Retirer des favoris' : 'Ajouter aux favoris'">Favori</button>
+    </form>
+</body>
+
+</html>
