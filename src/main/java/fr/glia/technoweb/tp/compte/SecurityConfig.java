@@ -25,7 +25,7 @@ class SecurityConfig {
         return http.build();
     }
 
-    // préfixe {id} : accepte BCrypt (défaut) et {noop} pour les données de démo
+    // préfixe {id} dans le hash : BCrypt par défaut, le format reste évolutif
     @Bean
     PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
