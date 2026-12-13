@@ -18,7 +18,7 @@ class SecurityConfig {
         http
                 .authorizeHttpRequests(requetes -> requetes
                         .requestMatchers(HttpMethod.GET, "/annonces/**", "/lots/**", "/error").permitAll()
-                        .requestMatchers("/login").permitAll()
+                        .requestMatchers("/login", "/inscription").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(Customizer.withDefaults())
                 .logout(Customizer.withDefaults());
