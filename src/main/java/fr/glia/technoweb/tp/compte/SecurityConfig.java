@@ -20,7 +20,7 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/annonces/**", "/lots/**", "/error").permitAll()
                         .requestMatchers("/login", "/inscription").permitAll()
                         .anyRequest().authenticated())
-                .formLogin(Customizer.withDefaults())
+                .formLogin(formulaire -> formulaire.loginPage("/login"))
                 .logout(Customizer.withDefaults());
         return http.build();
     }
