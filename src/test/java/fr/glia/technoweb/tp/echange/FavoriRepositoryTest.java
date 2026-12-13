@@ -33,7 +33,7 @@ public class FavoriRepositoryTest {
     @BeforeEach
     void creerUtilisateurEtAnnonce() {
         utilisateur = entityManager.persist(new Utilisateur("alice", "alice@example.org", "hash"));
-        annonce = entityManager.persist(new Annonce("Vélo enfant", "Vélo pour enfant en bon état",
+        annonce = entityManager.persist(new Annonce(utilisateur, "Vélo enfant", "Vélo pour enfant en bon état",
                 Etat.BON_ETAT, new ZoneGeo("Clermont-Ferrand", "Auvergne-Rhône-Alpes", "France"),
                 Set.of("velo"), Set.of(ModeRemise.MAIN_PROPRE)));
     }

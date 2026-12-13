@@ -10,7 +10,8 @@
             <h1 th:text="${annonce.titre}">Titre</h1>
             <p>
                 <span th:text="#{'statut.' + ${annonce.statut}}">Statut</span>
-                — publiée le <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy à HH:mm')}">date</span>
+                — publiée par <strong th:text="${annonce.auteur.username}">auteur</strong>
+                le <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy à HH:mm')}">date</span>
             </p>
             <p th:text="${annonce.description}">Description</p>
 

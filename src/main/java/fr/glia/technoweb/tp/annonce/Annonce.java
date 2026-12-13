@@ -11,11 +11,14 @@ import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Version;
+import fr.glia.technoweb.tp.compte.Utilisateur;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -32,6 +35,10 @@ public class Annonce {
     // verrouillage optimiste, sert aussi pour l'ETag
     @Version
     private Long version;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "auteur_id", nullable = false)
+    private Utilisateur auteur;
 
     @Column(nullable = false)
     private String titre;
@@ -64,8 +71,9 @@ public class Annonce {
     @Column(name = "mode_remise", nullable = false)
     private Set<ModeRemise> modesRemise = new HashSet<>();
 
-    public Annonce(String titre, String description, Etat etat, ZoneGeo zone,
+    public Annonce(Utilisateur auteur, String titre, String description, Etat etat, ZoneGeo zone,
             Set<String> motsCles, Set<ModeRemise> modesRemise) {
+        this.auteur = auteur;
         this.titre = titre;
         this.description = description;
         this.etat = etat;

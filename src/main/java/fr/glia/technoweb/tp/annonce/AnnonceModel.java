@@ -19,6 +19,7 @@ import lombok.Getter;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AnnonceModel extends RepresentationModel<AnnonceModel> {
 
+    private final String auteur;
     private final String titre;
     private final String description;
     private final LocalDateTime datePublication;
@@ -30,6 +31,8 @@ public class AnnonceModel extends RepresentationModel<AnnonceModel> {
 
     // pas private : methodOn() doit pouvoir créer un proxy de cette classe
     AnnonceModel(Annonce annonce, boolean complet) {
+        // l'auteur n'est chargé que sur le détail (association lazy)
+        this.auteur = complet ? annonce.getAuteur().getUsername() : null;
         this.titre = annonce.getTitre();
         this.description = annonce.getDescription();
         this.datePublication = annonce.getDatePublication();
