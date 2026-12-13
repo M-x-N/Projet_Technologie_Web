@@ -1,6 +1,7 @@
 package fr.glia.technoweb.tp.annonce;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -91,5 +92,46 @@ class AnnonceControllerTest {
     void uneAnnonceInexistanteRenvoie404() throws Exception {
         mockMvc.perform(get("/annonces/{id}", 999_999).accept(MediaType.TEXT_HTML))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void laRechercheFiltreEnHtml() throws Exception {
+        enregistrer(utilisateur, "Vélo enfant");
+        enregistrer(utilisateur, "Canapé");
+
+        mockMvc.perform(get("/annonces").param("texte", "canapé").accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Canapé")))
+                .andExpect(content().string(not(containsString("Vélo enfant"))));
+    }
+
+    @Test
+    void leFormulaireEstPrerempli() throws Exception {
+        mockMvc.perform(get("/annonces").param("texte", "lyon").accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"lyon\"")));
+    }
+
+    @Test
+    void aucunResultatAfficheUnMessage() throws Exception {
+        mockMvc.perform(get("/annonces").param("texte", "introuvable").accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Aucune annonce ne correspond à votre recherche")));
+    }
+
+    @Test
+    void laPageSuivanteConserveLesCriteres() throws Exception {
+        for (int i = 0; i < 21; i++) enregistrer(utilisateur, "Canapé " + i);
+
+        mockMvc.perform(get("/annonces").param("texte", "canap").accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("texte=canap")))
+                .andExpect(content().string(containsString("page=1")));
+    }
+
+    @Test
+    void unEtatInconnuRenvoie400EnHtml() throws Exception {
+        mockMvc.perform(get("/annonces").param("etat", "inconnu").accept(MediaType.TEXT_HTML))
+                .andExpect(status().isBadRequest());
     }
 }

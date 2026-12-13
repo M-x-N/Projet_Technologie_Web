@@ -1,6 +1,7 @@
 package fr.glia.technoweb.tp.annonce;
 
 import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.Link;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.hateoas.PagedModel;
 import org.springframework.http.MediaType;
@@ -25,9 +26,12 @@ public class AnnonceApiController {
     private final AnnonceModelAssembler assembler;
     private final PagedResourcesAssembler<Annonce> pagedAssembler;
 
+    // critères facultatifs, liés depuis les paramètres de la requête (?ville=...&etat=...)
     @GetMapping
-    public PagedModel<AnnonceModel> lister(@RequestParam(defaultValue = "0") int page) {
-        return pagedAssembler.toModel(annonceService.lister(page), assembler);
+    public PagedModel<AnnonceModel> lister(@RequestParam(defaultValue = "0") int page, CriteresRecherche criteres) {
+        // les liens de pagination partent de l'URL courante pour garder les critères
+        Link base = Link.of(UrlRecherche.courante().toUriString());
+        return pagedAssembler.toModel(annonceService.rechercher(criteres, page), assembler, base);
     }
 
     @GetMapping("/{id}")

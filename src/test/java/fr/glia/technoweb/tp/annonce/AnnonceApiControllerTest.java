@@ -102,4 +102,32 @@ class AnnonceApiControllerTest {
         mockMvc.perform(get("/annonces/{id}", 999_999).accept(MediaTypes.HAL_JSON))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void laRechercheFiltreEnHal() throws Exception {
+        enregistrer(utilisateur, "Vélo enfant");
+        enregistrer(utilisateur, "Canapé");
+
+        mockMvc.perform(get("/annonces").param("texte", "canapé").accept(MediaTypes.HAL_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$._embedded.annonces.length()").value(1))
+                .andExpect(jsonPath("$._embedded.annonces[0].titre").value("Canapé"))
+                .andExpect(jsonPath("$.page.totalElements").value(1));
+    }
+
+    @Test
+    void leLienSelfConserveLesCriteres() throws Exception {
+        enregistrer(utilisateur, "Vélo enfant");
+        enregistrer(utilisateur, "Canapé");
+
+        mockMvc.perform(get("/annonces").param("texte", "canapé").accept(MediaTypes.HAL_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$._links.self.href", endsWith("/annonces?texte=canap%C3%A9")));
+    }
+
+    @Test
+    void unEtatInconnuRenvoie400() throws Exception {
+        mockMvc.perform(get("/annonces").param("etat", "INCONNU").accept(MediaTypes.HAL_JSON))
+                .andExpect(status().isBadRequest());
+    }
 }
