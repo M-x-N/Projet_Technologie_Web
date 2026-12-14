@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Page introuvable')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Page introuvable</h1>
+        <p>La page demandée n'existe pas ou n'est plus disponible.</p>
+        <p><a th:href="@{/annonces}">Retour aux annonces</a></p>
+    </main>
+</body>
+
+</html>
