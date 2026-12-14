@@ -7,37 +7,45 @@
     <header th:replace="~{fragments :: navigation}"></header>
     <main>
         <h1>Annonces</h1>
-        <form th:action="@{/annonces}" method="get">
+        <form class="recherche" th:action="@{/annonces}" method="get">
             <label>Texte <input type="text" name="texte" th:value="${criteres.texte}"></label>
             <label>Mot-clé <input type="text" name="motCle" th:value="${criteres.motCle}"></label>
             <label>Ville <input type="text" name="ville" th:value="${criteres.ville}"></label>
             <label>Région <input type="text" name="region" th:value="${criteres.region}"></label>
-            <select name="etat">
-                <option value="">Tous les états</option>
-                <option th:each="e : ${etats}" th:value="${e}" th:text="#{'etat.' + ${e}}"
-                        th:selected="${e == criteres.etat}">État</option>
-            </select>
-            <select name="modeRemise">
-                <option value="">Tous les modes de remise</option>
-                <option th:each="m : ${modesRemise}" th:value="${m}" th:text="#{'modeRemise.' + ${m}}"
-                        th:selected="${m == criteres.modeRemise}">Mode</option>
-            </select>
+            <label>État
+                <select name="etat">
+                    <option value="">Tous</option>
+                    <option th:each="e : ${etats}" th:value="${e}" th:text="#{'etat.' + ${e}}"
+                            th:selected="${e == criteres.etat}">État</option>
+                </select>
+            </label>
+            <label>Remise
+                <select name="modeRemise">
+                    <option value="">Toutes</option>
+                    <option th:each="m : ${modesRemise}" th:value="${m}" th:text="#{'modeRemise.' + ${m}}"
+                            th:selected="${m == criteres.modeRemise}">Mode</option>
+                </select>
+            </label>
             <button type="submit">Rechercher</button>
         </form>
 
         <p th:if="${annonces.empty and criteres.estVide()}">Aucune annonce pour le moment.</p>
         <p th:if="${annonces.empty and !criteres.estVide()}">Aucune annonce ne correspond à votre recherche.</p>
 
-        <ul th:unless="${annonces.empty}">
+        <ul class="cartes" th:unless="${annonces.empty}">
             <li th:each="annonce : ${annonces}">
-                <a th:href="@{/annonces/{id}(id=${annonce.id})}" th:text="${annonce.titre}">Titre</a>
-                — <span th:text="${annonce.zone?.ville}">Ville</span>
-                — <span th:text="#{'etat.' + ${annonce.etat}}">État</span>
-                — <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy')}">Date</span>
+                <article>
+                    <h2><a th:href="@{/annonces/{id}(id=${annonce.id})}" th:text="${annonce.titre}">Titre</a></h2>
+                    <p th:text="#{'etat.' + ${annonce.etat}}">État</p>
+                    <p class="meta">
+                        <span th:text="${annonce.zone?.ville}">Ville</span>
+                        · <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy')}">Date</span>
+                    </p>
+                </article>
             </li>
         </ul>
 
-        <nav th:if="${annonces.totalPages > 1}">
+        <nav class="pagination" th:if="${annonces.totalPages > 1}">
             <a th:if="${urlPrecedente != null}" th:href="${urlPrecedente}">Précédentes</a>
             <span th:text="|Page ${annonces.number + 1} sur ${annonces.totalPages}|">Page</span>
             <a th:if="${urlSuivante != null}" th:href="${urlSuivante}">Suivantes</a>

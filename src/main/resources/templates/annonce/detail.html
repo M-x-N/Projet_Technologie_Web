@@ -8,14 +8,14 @@
     <main>
         <article>
             <h1 th:text="${annonce.titre}">Titre</h1>
-            <p>
+            <p class="meta">
                 <span th:text="#{'statut.' + ${annonce.statut}}">Statut</span>
                 — publiée par <strong th:text="${annonce.auteur.username}">auteur</strong>
                 le <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy à HH:mm')}">date</span>
             </p>
             <p th:text="${annonce.description}">Description</p>
 
-            <dl>
+            <dl class="fiche">
                 <dt>État</dt>
                 <dd th:text="#{'etat.' + ${annonce.etat}}">État</dd>
                 <dt>Zone</dt>
@@ -34,7 +34,7 @@
             <div th:replace="~{annonce/actions :: actions(${annonce})}"></div>
         </article>
 
-        <p><a th:href="@{/annonces}">Toutes les annonces</a></p>
+        <p><a th:href="@{/annonces}">← Toutes les annonces</a></p>
     </main>
 </body>
 

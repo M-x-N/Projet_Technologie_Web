@@ -27,6 +27,8 @@ class SecurityConfig {
         http
                 .authorizeHttpRequests(requetes -> requetes
                         .requestMatchers(HttpMethod.GET, "/annonces/**", "/lots/**").permitAll()
+                        // feuilles de style accessibles sans être connecté
+                        .requestMatchers(HttpMethod.GET, "/css/**").permitAll()
                         // /error reçoit aussi les erreurs des écritures (méthode d'origine conservée)
                         .requestMatchers("/login", "/inscription", "/error").permitAll()
                         .anyRequest().authenticated())
