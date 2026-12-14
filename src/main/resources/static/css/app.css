@@ -1,0 +1,74 @@
+/* Compléments à Pico.css (version sans classes) */
+
+/* barre de navigation : le bouton de déconnexion est dans un formulaire */
+header nav form {
+    margin: 0;
+}
+
+header nav button {
+    margin: 0;
+    padding: 0.35rem 0.9rem;
+}
+
+/* texte secondaire (ville, date, statut...) */
+.meta {
+    color: var(--pico-muted-color);
+    font-size: 0.9rem;
+}
+
+/* formulaire de recherche : champs côte à côte, autant que la largeur le permet */
+form.recherche {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0 1rem;
+    align-items: end;
+}
+
+/* même marge basse que les champs (placés dans un label), pour aligner le bouton */
+form.recherche button {
+    margin-bottom: calc(var(--pico-spacing) * 1.375);
+}
+
+/* liste des annonces sous forme de cartes */
+ul.cartes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1rem;
+    padding: 0;
+}
+
+ul.cartes li {
+    list-style: none;
+    margin: 0;
+}
+
+ul.cartes article {
+    height: 100%;
+    margin: 0;
+}
+
+ul.cartes h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+/* pagination centrée */
+nav.pagination {
+    justify-content: center;
+    gap: 1.5rem;
+}
+
+/* fiche d'une annonce : libellé et valeur sur la même ligne */
+dl.fiche {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1.5rem;
+}
+
+dl.fiche dt {
+    font-weight: 600;
+}
+
+dl.fiche dd {
+    margin: 0;
+}

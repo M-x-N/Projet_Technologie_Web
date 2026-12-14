@@ -1,16 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
 
 <head th:fragment="head(titre)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="|${titre} — Plateforme de dons|">Plateforme de dons</title>
+    <!-- Pico.css (version sans classes, licence MIT) : mise en forme de base de tout le HTML -->
+    <link rel="stylesheet" th:href="@{/css/pico.classless.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 
 <body>
     <header th:fragment="navigation">
         <nav>
-            <a th:href="@{/annonces}">Annonces</a>
+            <ul>
+                <li><a th:href="@{/annonces}"><strong>Plateforme de dons</strong></a></li>
+            </ul>
+            <ul>
+                <li><a th:href="@{/annonces}">Annonces</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/favoris}">Mes favoris</a></li>
+                <li sec:authorize="isAnonymous()"><a th:href="@{/login}">Connexion</a></li>
+                <li sec:authorize="isAnonymous()"><a th:href="@{/inscription}">Inscription</a></li>
+                <!-- la déconnexion se fait en POST (protection CSRF) -->
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit">Déconnexion (<span sec:authentication="name">pseudo</span>)</button>
+                    </form>
+                </li>
+            </ul>
         </nav>
     </header>
 </body>
