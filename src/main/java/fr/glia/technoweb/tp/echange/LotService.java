@@ -4,6 +4,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class LotService {
+
+    static final int TAILLE_PAGE = 20;
 
     private final LotRepository lotRepository;
     private final AnnonceRepository annonceRepository;
@@ -51,6 +56,11 @@ public class LotService {
 
     public Lot trouver(Long id) {
         return lotRepository.findDetailById(id).orElseThrow(() -> new LotIntrouvableException(id));
+    }
+
+    public Page<Lot> lister(int page) {
+        return lotRepository.findAllBy(PageRequest.of(Math.max(page, 0), TAILLE_PAGE,
+                Sort.by(Sort.Direction.DESC, "dateCreation", "id")));
     }
 
     public List<Lot> lister() {

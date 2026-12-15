@@ -3,6 +3,8 @@ package fr.glia.technoweb.tp.echange;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -17,6 +19,9 @@ public interface LotRepository extends JpaRepository<Lot, Long> {
 
     @EntityGraph(attributePaths = "donneur")
     List<Lot> findAllByOrderByDateCreationDescIdDesc();
+
+    @EntityGraph(attributePaths = "donneur")
+    Page<Lot> findAllBy(Pageable pageable);
 
     boolean existsByAnnoncesIdInAndIdNot(Iterable<Long> annonceIds, Long id);
 
