@@ -27,10 +27,18 @@ public class AnnonceService {
     }
 
     public Page<Annonce> rechercher(CriteresRecherche criteres, int page) {
-        // plus récentes en premier, l'id départage les dates identiques
-        PageRequest requete = PageRequest.of(Math.max(page, 0), TAILLE_PAGE,
-                Sort.by(Sort.Direction.DESC, "datePublication", "id"));
-        return annonceRepository.findAll(AnnonceSpecifications.depuis(criteres), requete);
+        return annonceRepository.findAll(AnnonceSpecifications.depuis(criteres), pageRecente(page));
+    }
+
+    // toutes les annonces de l'utilisateur, quel que soit leur statut
+    @PreAuthorize("authentication.name == #username")
+    public Page<Annonce> mesAnnonces(String username, int page) {
+        return annonceRepository.findByAuteurUsername(username, pageRecente(page));
+    }
+
+    // plus récentes en premier, l'id départage les dates identiques
+    private static PageRequest pageRecente(int page) {
+        return PageRequest.of(Math.max(page, 0), TAILLE_PAGE, Sort.by(Sort.Direction.DESC, "datePublication", "id"));
     }
 
     public Annonce trouver(Long id) {
