@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Mes annonces')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Mes annonces</h1>
+
+        <p th:if="${annonces.empty}">
+            Vous n'avez publié aucune annonce. <a th:href="@{/annonces/nouvelle}">Publier une annonce</a>
+        </p>
+
+        <ul class="cartes" th:unless="${annonces.empty}">
+            <li th:each="annonce : ${annonces}">
+                <article>
+                    <h2><a th:href="@{/annonces/{id}(id=${annonce.id})}" th:text="${annonce.titre}">Titre</a></h2>
+                    <p th:text="#{'statut.' + ${annonce.statut}}">Statut</p>
+                    <p class="meta">
+                        <span th:text="${annonce.zone?.ville}">Ville</span>
+                        · <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy')}">Date</span>
+                    </p>
+                </article>
+            </li>
+        </ul>
+
+        <nav class="pagination" th:if="${annonces.totalPages > 1}">
+            <a th:if="${urlPrecedente != null}" th:href="${urlPrecedente}">Précédentes</a>
+            <span th:text="|Page ${annonces.number + 1} sur ${annonces.totalPages}|">Page</span>
+            <a th:if="${urlSuivante != null}" th:href="${urlSuivante}">Suivantes</a>
+        </nav>
+    </main>
+</body>
+
+</html>

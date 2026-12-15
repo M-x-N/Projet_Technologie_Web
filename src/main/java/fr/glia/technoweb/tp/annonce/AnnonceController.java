@@ -54,6 +54,16 @@ public class AnnonceController {
     }
 
     // GET /annonces/** est public dans la configuration de sécurité : on protège ici
+    @GetMapping(value = "/miennes", produces = MediaType.TEXT_HTML_VALUE)
+    @PreAuthorize("isAuthenticated()")
+    public String miennes(@RequestParam(defaultValue = "0") int page, Principal utilisateur, Model model) {
+        Page<Annonce> annonces = annonceService.mesAnnonces(utilisateur.getName(), page);
+        model.addAttribute("annonces", annonces);
+        model.addAttribute("urlPrecedente", annonces.hasPrevious() ? urlPage(annonces.getNumber() - 1) : null);
+        model.addAttribute("urlSuivante", annonces.hasNext() ? urlPage(annonces.getNumber() + 1) : null);
+        return "annonce/miennes";
+    }
+
     @GetMapping(value = "/nouvelle", produces = MediaType.TEXT_HTML_VALUE)
     @PreAuthorize("isAuthenticated()")
     public String nouvelle(Model model) {
