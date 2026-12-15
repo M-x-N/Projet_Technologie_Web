@@ -18,6 +18,7 @@
             </ul>
             <ul>
                 <li><a th:href="@{/annonces}">Annonces</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/annonces/nouvelle}">Publier</a></li>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/favoris}">Mes favoris</a></li>
                 <li sec:authorize="isAnonymous()"><a th:href="@{/login}">Connexion</a></li>
                 <li sec:authorize="isAnonymous()"><a th:href="@{/inscription}">Inscription</a></li>

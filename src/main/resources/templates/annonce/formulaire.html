@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Publier une annonce')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Publier une annonce</h1>
+        <!-- aria-invalid colore le champ en rouge avec Pico, le message est dans le small -->
+        <form th:action="@{/annonces}" th:object="${formulaire}" method="post">
+            <label>Titre
+                <input type="text" th:field="*{titre}" maxlength="100" required
+                    th:aria-invalid="${#fields.hasErrors('titre')} ? 'true' : null">
+                <small th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}">Erreur</small>
+            </label>
+            <label>Description
+                <textarea th:field="*{description}" rows="5" maxlength="2000" required
+                    th:aria-invalid="${#fields.hasErrors('description')} ? 'true' : null"></textarea>
+                <small th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Erreur</small>
+            </label>
+            <label>État de l'objet
+                <select th:field="*{etat}" required th:aria-invalid="${#fields.hasErrors('etat')} ? 'true' : null">
+                    <option value="">Choisir…</option>
+                    <option th:each="e : ${etats}" th:value="${e}" th:text="#{'etat.' + ${e}}">État</option>
+                </select>
+                <small th:if="${#fields.hasErrors('etat')}" th:errors="*{etat}">Erreur</small>
+            </label>
+
+            <fieldset class="zone">
+                <legend>Zone géographique</legend>
+                <label>Ville
+                    <input type="text" th:field="*{ville}" required
+                        th:aria-invalid="${#fields.hasErrors('ville')} ? 'true' : null">
+                    <small th:if="${#fields.hasErrors('ville')}" th:errors="*{ville}">Erreur</small>
+                </label>
+                <label>Région
+                    <input type="text" th:field="*{region}" required
+                        th:aria-invalid="${#fields.hasErrors('region')} ? 'true' : null">
+                    <small th:if="${#fields.hasErrors('region')}" th:errors="*{region}">Erreur</small>
+                </label>
+                <label>Pays
+                    <input type="text" th:field="*{pays}" required
+                        th:aria-invalid="${#fields.hasErrors('pays')} ? 'true' : null">
+                    <small th:if="${#fields.hasErrors('pays')}" th:errors="*{pays}">Erreur</small>
+                </label>
+            </fieldset>
+
+            <fieldset>
+                <legend>Modes de remise</legend>
+                <label th:each="m : ${modesRemise}">
+                    <input type="checkbox" th:field="*{modesRemise}" th:value="${m}">
+                    <span th:text="#{'modeRemise.' + ${m}}">Mode</span>
+                </label>
+                <small class="erreur" th:if="${#fields.hasErrors('modesRemise')}" th:errors="*{modesRemise}">Erreur</small>
+            </fieldset>
+
+            <label>Mots-clés
+                <input type="text" th:field="*{motsCles}" placeholder="vélo, enfant, rouge"
+                    th:aria-invalid="${#fields.hasErrors('motsCles')} ? 'true' : null">
+                <small th:unless="${#fields.hasErrors('motsCles')}">Séparés par des virgules, facultatifs.</small>
+                <small th:if="${#fields.hasErrors('motsCles')}" th:errors="*{motsCles}">Erreur</small>
+            </label>
+
+            <button type="submit">Publier</button>
+        </form>
+    </main>
+</body>
+
+</html>

@@ -6,6 +6,7 @@
 <body>
     <header th:replace="~{fragments :: navigation}"></header>
     <main>
+        <p th:if="${message}" class="confirmation" role="status" th:text="${message}">Confirmation</p>
         <article>
             <h1 th:text="${annonce.titre}">Titre</h1>
             <p class="meta">

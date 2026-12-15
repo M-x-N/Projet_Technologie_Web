@@ -5,9 +5,25 @@ header nav form {
     margin: 0;
 }
 
-header nav button {
+/* [type=submit] pour passer devant la règle de Pico, qui cible aussi cet attribut */
+header nav button[type=submit] {
+    width: auto;
     margin: 0;
     padding: 0.35rem 0.9rem;
+    font-size: 0.9rem;
+    /* bouton discret, à bordure, pour ne pas écraser les liens */
+    background: transparent;
+    color: var(--pico-primary);
+}
+
+/* boutons d'action sous une annonce (favori...) : pas sur toute la largeur */
+main article form button[type=submit] {
+    width: auto;
+}
+
+/* message d'erreur hors d'un champ (cases à cocher) */
+small.erreur {
+    color: var(--pico-del-color);
 }
 
 /* texte secondaire (ville, date, statut...) */
@@ -71,4 +87,22 @@ dl.fiche dt {
 
 dl.fiche dd {
     margin: 0;
+}
+
+/* message de confirmation après une action (publication...) */
+.confirmation {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--pico-ins-color);
+    background: var(--pico-card-background-color);
+}
+
+/* ville, région et pays sur une même ligne quand la largeur le permet */
+fieldset.zone {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0 1rem;
+}
+
+fieldset.zone legend {
+    grid-column: 1 / -1;
 }
