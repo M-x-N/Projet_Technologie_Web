@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -19,6 +21,12 @@ public interface FavoriRepository extends JpaRepository<Favori, Long> {
     // annonce chargée tout de suite car open-in-view est désactivé
     @EntityGraph(attributePaths = "annonce")
     List<Favori> findByUtilisateurUsernameOrderByDateAjoutDescIdDesc(String username);
+
+    @EntityGraph(attributePaths = "annonce")
+    Page<Favori> findByUtilisateurUsername(String username, Pageable pageable);
+
+    @EntityGraph(attributePaths = "annonce")
+    Optional<Favori> findByUtilisateurUsernameAndAnnonceId(String username, Long annonceId);
 
     @Query("select f.annonce.id from Favori f where f.utilisateur.username = :username")
     Set<Long> idsAnnoncesDeUtilisateur(String username);
