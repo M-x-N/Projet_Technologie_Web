@@ -18,8 +18,10 @@
             </ul>
             <ul>
                 <li><a th:href="@{/annonces}">Annonces</a></li>
+                <li><a th:href="@{/lots}">Lots</a></li>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/annonces/nouvelle}">Publier</a></li>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/favoris}">Mes favoris</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/conversations}">Messages</a></li>
                 <li sec:authorize="isAnonymous()"><a th:href="@{/login}">Connexion</a></li>
                 <li sec:authorize="isAnonymous()"><a th:href="@{/inscription}">Inscription</a></li>
                 <!-- la déconnexion se fait en POST (protection CSRF) -->

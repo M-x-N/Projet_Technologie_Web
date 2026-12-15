@@ -32,6 +32,12 @@ small.erreur {
     font-size: 0.9rem;
 }
 
+/* mention « en favori » sur les cartes de la liste */
+.favori {
+    color: var(--pico-primary);
+    font-size: 0.9rem;
+}
+
 /* formulaire de recherche : champs côte à côte, autant que la largeur le permet */
 form.recherche {
     display: grid;

@@ -82,4 +82,11 @@ public class Annonce {
         this.modesRemise = new HashSet<>(modesRemise);
         this.datePublication = LocalDateTime.now();
     }
+
+    void changerStatut(StatutAnnonce nouveau) {
+        if (statut == StatutAnnonce.DONNEE) {
+            throw new IllegalStateException("L'annonce " + id + " a déjà été donnée");
+        }
+        statut = nouveau;
+    }
 }

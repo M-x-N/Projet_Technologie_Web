@@ -37,6 +37,8 @@
                 <article>
                     <h2><a th:href="@{/annonces/{id}(id=${annonce.id})}" th:text="${annonce.titre}">Titre</a></h2>
                     <p th:text="#{'etat.' + ${annonce.etat}}">État</p>
+                    <!-- idsFavoris est null pour un visiteur anonyme -->
+                    <p th:if="${idsFavoris != null and idsFavoris.contains(annonce.id)}" class="favori">★ En favori</p>
                     <p class="meta">
                         <span th:text="${annonce.zone?.ville}">Ville</span>
                         · <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy')}">Date</span>
