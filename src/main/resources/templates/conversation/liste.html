@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Mes conversations')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Mes conversations</h1>
+        <p th:if="${conversations.empty}">Aucune conversation pour le moment.</p>
+        <ul th:unless="${conversations.empty}">
+            <li th:each="conversation : ${conversations}">
+                <a th:href="@{/conversations/{id}(id=${conversation.id})}"
+                   th:text="${conversation.annonce != null} ? ${conversation.annonce.titre} : ${conversation.lot.titre}">Objet</a>
+                — avec <span th:text="${conversation.interesse.username == moi} ? ${conversation.donneur.username} : ${conversation.interesse.username}">pseudo</span>
+                <span th:with="n=${conversation.nonLusPour(moi)}">
+                    <strong th:if="${n > 0}" th:text="${n} + (${n > 1} ? ' nouveaux' : ' nouveau')">1 nouveau</strong>
+                </span>
+            </li>
+        </ul>
+    </main>
+</body>
+
+</html>

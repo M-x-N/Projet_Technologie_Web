@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Conversation')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>
+            <a th:if="${conversation.annonce != null}" th:href="@{/annonces/{id}(id=${conversation.annonce.id})}"
+               th:text="${conversation.annonce.titre}">Annonce</a>
+            <a th:if="${conversation.lot != null}" th:href="@{/lots/{id}(id=${conversation.lot.id})}"
+               th:text="${conversation.lot.titre}">Lot</a>
+        </h1>
+        <p class="meta">
+            <span th:text="${conversation.interesse.username}">intéressé</span>
+            et <span th:text="${conversation.donneur.username}">donneur</span>
+        </p>
+
+        <p th:if="${erreur != null}" th:text="${erreur}" role="alert">Erreur</p>
+
+        <article th:each="message : ${conversation.messages}">
+            <p class="meta">
+                <strong th:text="${message.expediteur.username}">expéditeur</strong>
+                — <span th:text="${#temporals.format(message.dateEnvoi, 'dd/MM/yyyy à HH:mm')}">date</span>
+            </p>
+            <p th:text="${message.contenu}">Contenu</p>
+        </article>
+
+        <form th:action="@{/conversations/{id}/messages(id=${conversation.id})}" method="post">
+            <label>Votre message
+                <textarea name="contenu" rows="3" maxlength="2000" required></textarea>
+            </label>
+            <button type="submit">Envoyer</button>
+        </form>
+
+        <p><a th:href="@{/conversations}">← Mes conversations</a></p>
+    </main>
+</body>
+
+</html>

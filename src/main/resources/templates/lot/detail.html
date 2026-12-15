@@ -26,6 +26,7 @@
             <p th:if="${#authentication != null and #authentication.name == lot.donneur.username}">
                 <a th:href="@{/lots/{id}/edition(id=${lot.id})}">Modifier le lot</a>
             </p>
+            <form th:replace="~{conversation/contact :: contact('lots', ${lot.id}, ${lot.donneur.username})}"></form>
         </article>
 
         <p><a th:href="@{/lots}">← Tous les lots</a></p>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+
+<body>
+    <!-- formulaire pour écrire au donneur ; cible = annonces ou lots -->
+    <form th:fragment="contact(cible, id, donneur)" th:action="@{/conversations/{cible}/{id}(cible=${cible}, id=${id})}"
+          method="post" sec:authorize="isAuthenticated()"
+          th:if="${#authentication.name != donneur}">
+        <p th:if="${erreur != null}" th:text="${erreur}" role="alert">Erreur</p>
+        <label>Contacter le donneur
+            <textarea name="contenu" rows="3" maxlength="2000" required></textarea>
+        </label>
+        <button type="submit">Envoyer le message</button>
+    </form>
+</body>
+
+</html>

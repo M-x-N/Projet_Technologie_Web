@@ -2,13 +2,13 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
 
 <body>
-    <!-- à compléter côté échanges : contacter -->
     <div th:fragment="actions(annonce)">
         <form th:replace="~{favori/bouton :: bouton(${annonce})}"></form>
         <p sec:authorize="isAuthenticated()"
            th:if="${#authentication.name == annonce.auteur.username}">
             <a th:href="@{/lots/nouveau}">Regrouper dans un lot</a>
         </p>
+        <form th:replace="~{conversation/contact :: contact('annonces', ${annonce.id}, ${annonce.auteur.username})}"></form>
     </div>
 </body>
 
