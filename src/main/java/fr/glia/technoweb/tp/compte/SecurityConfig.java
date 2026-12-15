@@ -26,6 +26,7 @@ class SecurityConfig {
     SecurityFilterChain filtresDeSecurite(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(requetes -> requetes
+                        .requestMatchers(HttpMethod.GET, "/lots/nouveau", "/lots/*/edition").authenticated()
                         .requestMatchers(HttpMethod.GET, "/annonces/**", "/lots/**").permitAll()
                         // page d'accueil (redirige vers les annonces) et feuilles de style, sans connexion
                         .requestMatchers(HttpMethod.GET, "/", "/css/**").permitAll()

@@ -50,4 +50,8 @@ public class Message {
         this.contenu = contenu;
         this.dateEnvoi = LocalDateTime.now();
     }
+
+    void marquerLu() {
+        this.lu = true;
+    }
 }

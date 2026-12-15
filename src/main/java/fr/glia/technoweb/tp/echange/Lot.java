@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import fr.glia.technoweb.tp.annonce.Annonce;
+import fr.glia.technoweb.tp.annonce.StatutAnnonce;
 import fr.glia.technoweb.tp.compte.Utilisateur;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -65,5 +66,23 @@ public class Lot {
         this.donneur = donneur;
         this.annonces = new HashSet<>(annonces);
         this.dateCreation = LocalDateTime.now();
+    }
+
+    public void modifier(String titre, String description, Set<Annonce> annonces) {
+        this.titre = titre;
+        this.description = description;
+        this.annonces.clear();
+        this.annonces.addAll(annonces);
+    }
+
+    // dérivé des annonces : donné si toutes le sont, réservé dès qu'une est réservée ou donnée
+    public StatutAnnonce statut() {
+        if (annonces.stream().allMatch(a -> a.getStatut() == StatutAnnonce.DONNEE)) {
+            return StatutAnnonce.DONNEE;
+        }
+        if (annonces.stream().allMatch(a -> a.getStatut() == StatutAnnonce.DISPONIBLE)) {
+            return StatutAnnonce.DISPONIBLE;
+        }
+        return StatutAnnonce.RESERVEE;
     }
 }

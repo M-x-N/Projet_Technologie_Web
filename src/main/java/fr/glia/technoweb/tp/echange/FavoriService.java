@@ -3,6 +3,9 @@ package fr.glia.technoweb.tp.echange;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +22,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class FavoriService {
+
+    static final int TAILLE_PAGE = 20;
 
     private final FavoriRepository favoriRepository;
     private final AnnonceRepository annonceRepository;
@@ -52,5 +57,17 @@ public class FavoriService {
     @PreAuthorize("authentication.name == #username")
     public Set<Long> idsDesAnnonces(String username) {
         return favoriRepository.idsAnnoncesDeUtilisateur(username);
+    }
+
+    @PreAuthorize("authentication.name == #username")
+    public Page<Favori> favoris(String username, int page) {
+        return favoriRepository.findByUtilisateurUsername(username, PageRequest.of(Math.max(page, 0), TAILLE_PAGE,
+                Sort.by(Sort.Direction.DESC, "dateAjout", "id")));
+    }
+
+    @PreAuthorize("authentication.name == #username")
+    public Favori trouver(String username, Long annonceId) {
+        return favoriRepository.findByUtilisateurUsernameAndAnnonceId(username, annonceId)
+                .orElseThrow(() -> new FavoriIntrouvableException(annonceId));
     }
 }

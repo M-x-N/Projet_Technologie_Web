@@ -87,4 +87,24 @@ public class Conversation {
         messages.add(message);
         return message;
     }
+
+    public Utilisateur getDonneur() {
+        return annonce != null ? annonce.getAuteur() : lot.getDonneur();
+    }
+
+    public boolean participe(String username) {
+        return interesse.getUsername().equals(username) || getDonneur().getUsername().equals(username);
+    }
+
+    public long nonLusPour(String username) {
+        return messages.stream()
+                .filter(m -> !m.isLu() && !m.getExpediteur().getUsername().equals(username))
+                .count();
+    }
+
+    public void marquerLusPour(String username) {
+        messages.stream()
+                .filter(m -> !m.getExpediteur().getUsername().equals(username))
+                .forEach(Message::marquerLu);
+    }
 }
