@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+
+<head th:replace="~{fragments :: head(${lot.titre})}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <article>
+            <h1 th:text="${lot.titre}">Titre</h1>
+            <p class="meta">
+                <span th:text="#{'statut.' + ${lot.statut()}}">Statut</span>
+                — proposé par <strong th:text="${lot.donneur.username}">donneur</strong>
+                le <span th:text="${#temporals.format(lot.dateCreation, 'dd/MM/yyyy à HH:mm')}">date</span>
+            </p>
+            <p th:text="${lot.description}">Description</p>
+
+            <h2>Contenu du lot</h2>
+            <ul>
+                <li th:each="annonce : ${lot.annonces}">
+                    <a th:href="@{/annonces/{id}(id=${annonce.id})}" th:text="${annonce.titre}">Annonce</a>
+                    — <span th:text="#{'statut.' + ${annonce.statut}}">Statut</span>
+                </li>
+            </ul>
+
+            <p th:if="${#authentication != null and #authentication.name == lot.donneur.username}">
+                <a th:href="@{/lots/{id}/edition(id=${lot.id})}">Modifier le lot</a>
+            </p>
+        </article>
+
+        <p><a th:href="@{/lots}">← Tous les lots</a></p>
+    </main>
+</body>
+
+</html>

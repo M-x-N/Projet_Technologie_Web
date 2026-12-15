@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head(${lotId == null} ? 'Nouveau lot' : 'Modifier le lot')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1 th:text="${lotId == null} ? 'Nouveau lot' : 'Modifier le lot'">Lot</h1>
+        <form th:action="${lotId == null} ? @{/lots} : @{/lots/{id}(id=${lotId})}" th:object="${formulaireLot}"
+              method="post">
+            <ul th:if="${#fields.hasGlobalErrors()}">
+                <li th:each="erreur : ${#fields.globalErrors()}" th:text="${erreur}">Erreur</li>
+            </ul>
+            <label>Titre
+                <input type="text" th:field="*{titre}">
+                <small th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}">Erreur</small>
+            </label>
+            <label>Description
+                <textarea th:field="*{description}" rows="4"></textarea>
+                <small th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Erreur</small>
+            </label>
+            <fieldset>
+                <legend>Annonces du lot</legend>
+                <p th:if="${annoncesProposees.empty}">Vous n'avez aucune annonce disponible pour un lot.</p>
+                <label th:each="annonce : ${annoncesProposees}">
+                    <input type="checkbox" name="annonceIds" th:value="${annonce.id}"
+                           th:checked="${formulaireLot.annonceIds.contains(annonce.id)}">
+                    <span th:text="${annonce.titre}">Annonce</span>
+                </label>
+            </fieldset>
+            <button type="submit">Enregistrer</button>
+        </form>
+    </main>
+</body>
+
+</html>

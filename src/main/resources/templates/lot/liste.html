@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+
+<head th:replace="~{fragments :: head('Lots')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Lots</h1>
+        <p sec:authorize="isAuthenticated()"><a th:href="@{/lots/nouveau}">Créer un lot</a></p>
+        <p th:if="${lots.empty}">Aucun lot pour le moment.</p>
+        <ul class="cartes" th:unless="${lots.empty}">
+            <li th:each="lot : ${lots}">
+                <article>
+                    <h2><a th:href="@{/lots/{id}(id=${lot.id})}" th:text="${lot.titre}">Titre</a></h2>
+                    <p class="meta">
+                        proposé par <span th:text="${lot.donneur.username}">donneur</span>
+                        · <span th:text="${#temporals.format(lot.dateCreation, 'dd/MM/yyyy')}">Date</span>
+                    </p>
+                </article>
+            </li>
+        </ul>
+    </main>
+</body>
+
+</html>
