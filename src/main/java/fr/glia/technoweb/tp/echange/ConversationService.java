@@ -1,0 +1,107 @@
+package fr.glia.technoweb.tp.echange;
+
+import java.util.List;
+
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import fr.glia.technoweb.tp.annonce.Annonce;
+import fr.glia.technoweb.tp.annonce.AnnonceIntrouvableException;
+import fr.glia.technoweb.tp.annonce.AnnonceRepository;
+import fr.glia.technoweb.tp.compte.Utilisateur;
+import fr.glia.technoweb.tp.compte.UtilisateurRepository;
+import lombok.RequiredArgsConstructor;
+
+// seuls l'intéressé et le donneur accèdent à une conversation
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ConversationService {
+
+    private final ConversationRepository conversationRepository;
+    private final AnnonceRepository annonceRepository;
+    private final LotRepository lotRepository;
+    private final UtilisateurRepository utilisateurRepository;
+
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public Conversation ouvrirSurAnnonce(String username, Long annonceId, String contenu) {
+        exigerContenu(contenu);
+        Annonce annonce = annonceRepository.findById(annonceId)
+                .orElseThrow(() -> new AnnonceIntrouvableException(annonceId));
+        exigerAutreQueLeDonneur(username, annonce.getAuteur());
+        Utilisateur interesse = utilisateurRepository.findByUsername(username).orElseThrow();
+        Conversation conversation = conversationRepository
+                .findByInteresseIdAndAnnonceId(interesse.getId(), annonceId)
+                .orElseGet(() -> Conversation.surAnnonce(interesse, annonce));
+        conversation.ajouterMessage(interesse, contenu.strip());
+        return conversationRepository.save(conversation);
+    }
+
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public Conversation ouvrirSurLot(String username, Long lotId, String contenu) {
+        exigerContenu(contenu);
+        Lot lot = lotRepository.findById(lotId).orElseThrow(() -> new LotIntrouvableException(lotId));
+        exigerAutreQueLeDonneur(username, lot.getDonneur());
+        Utilisateur interesse = utilisateurRepository.findByUsername(username).orElseThrow();
+        Conversation conversation = conversationRepository
+                .findByInteresseIdAndLotId(interesse.getId(), lotId)
+                .orElseGet(() -> Conversation.surLot(interesse, lot));
+        conversation.ajouterMessage(interesse, contenu.strip());
+        return conversationRepository.save(conversation);
+    }
+
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public Message envoyer(String username, Long conversationId, String contenu) {
+        exigerContenu(contenu);
+        Conversation conversation = trouverPourParticipant(username, conversationId);
+        Utilisateur expediteur = utilisateurRepository.findByUsername(username).orElseThrow();
+        Message message = conversation.ajouterMessage(expediteur, contenu.strip());
+        conversationRepository.flush();
+        return message;
+    }
+
+    // ouvrir la conversation marque comme lus les messages de l'autre personne
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public Conversation consulter(String username, Long conversationId) {
+        Conversation conversation = trouverPourParticipant(username, conversationId);
+        conversation.marquerLusPour(username);
+        return conversation;
+    }
+
+    @PreAuthorize("authentication.name == #username")
+    public List<Conversation> lister(String username) {
+        return conversationRepository.findDeParticipant(username);
+    }
+
+    @PreAuthorize("authentication.name == #username")
+    public long nonLus(String username) {
+        return conversationRepository.compterNonLus(username);
+    }
+
+    private Conversation trouverPourParticipant(String username, Long conversationId) {
+        Conversation conversation = conversationRepository.findDetailById(conversationId)
+                .orElseThrow(() -> new ConversationIntrouvableException(conversationId));
+        if (!conversation.participe(username)) {
+            throw new AccessDeniedException("Conversation réservée à ses participants");
+        }
+        return conversation;
+    }
+
+    private static void exigerContenu(String contenu) {
+        if (contenu == null || contenu.isBlank()) {
+            throw new ConversationInvalideException("Le message ne peut pas être vide");
+        }
+    }
+
+    private static void exigerAutreQueLeDonneur(String username, Utilisateur donneur) {
+        if (donneur.getUsername().equals(username)) {
+            throw new ConversationInvalideException("Vous ne pouvez pas écrire à propos de votre propre don");
+        }
+    }
+}
