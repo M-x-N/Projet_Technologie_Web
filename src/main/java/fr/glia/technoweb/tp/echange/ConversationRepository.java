@@ -3,6 +3,8 @@ package fr.glia.technoweb.tp.echange;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -28,6 +30,21 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
             order by c.dateCreation desc, c.id desc
             """)
     List<Conversation> findDeParticipant(@Param("username") String username);
+
+    // pas de collection chargée : la pagination reste en base
+    @EntityGraph(attributePaths = { "interesse", "annonce", "annonce.auteur", "lot", "lot.donneur" })
+    @Query(value = """
+            select c from Conversation c join c.interesse i left join c.annonce a left join a.auteur aa
+            left join c.lot l left join l.donneur ld
+            where i.username = :username or aa.username = :username or ld.username = :username
+            order by c.dateCreation desc, c.id desc
+            """,
+            countQuery = """
+            select count(c) from Conversation c join c.interesse i left join c.annonce a left join a.auteur aa
+            left join c.lot l left join l.donneur ld
+            where i.username = :username or aa.username = :username or ld.username = :username
+            """)
+    Page<Conversation> findPageDeParticipant(@Param("username") String username, Pageable pageable);
 
     @Query("""
             select count(m) from Conversation c join c.messages m join m.expediteur e join c.interesse i

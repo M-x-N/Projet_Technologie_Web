@@ -2,6 +2,8 @@ package fr.glia.technoweb.tp.echange;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ConversationService {
+
+    static final int TAILLE_PAGE = 20;
 
     private final ConversationRepository conversationRepository;
     private final AnnonceRepository annonceRepository;
@@ -77,6 +81,12 @@ public class ConversationService {
     @PreAuthorize("authentication.name == #username")
     public List<Conversation> lister(String username) {
         return conversationRepository.findDeParticipant(username);
+    }
+
+    @PreAuthorize("authentication.name == #username")
+    public Page<Conversation> lister(String username, int page) {
+        return conversationRepository.findPageDeParticipant(username,
+                PageRequest.of(Math.max(page, 0), TAILLE_PAGE));
     }
 
     @PreAuthorize("authentication.name == #username")
