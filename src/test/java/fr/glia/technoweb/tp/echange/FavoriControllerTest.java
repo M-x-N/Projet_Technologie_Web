@@ -142,6 +142,18 @@ class FavoriControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "alice")
+    void laListeSignaleLesAnnoncesEnFavori() throws Exception {
+        mockMvc.perform(get("/annonces").accept(MediaType.TEXT_HTML))
+                .andExpect(content().string(not(containsString("En favori"))));
+
+        mockMvc.perform(post("/favoris/{id}", velo.getId()).with(csrf()));
+
+        mockMvc.perform(get("/annonces").accept(MediaType.TEXT_HTML))
+                .andExpect(content().string(containsString("En favori")));
+    }
+
+    @Test
     void leDetailNeProposeAucunFavoriAUnVisiteurAnonyme() throws Exception {
         mockMvc.perform(get("/annonces/{id}", velo.getId()).accept(MediaType.TEXT_HTML))
                 .andExpect(status().isOk())
