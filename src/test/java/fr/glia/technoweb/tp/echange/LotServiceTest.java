@@ -17,6 +17,7 @@ import fr.glia.technoweb.tp.annonce.Annonce;
 import fr.glia.technoweb.tp.annonce.AnnonceRepository;
 import fr.glia.technoweb.tp.annonce.Etat;
 import fr.glia.technoweb.tp.annonce.ModeRemise;
+import fr.glia.technoweb.tp.annonce.StatutAnnonce;
 import fr.glia.technoweb.tp.annonce.ZoneGeo;
 import fr.glia.technoweb.tp.compte.Utilisateur;
 import fr.glia.technoweb.tp.compte.UtilisateurRepository;
@@ -146,5 +147,28 @@ class LotServiceTest {
         lotService.creer("alice", "Second", "Lot", Set.of(poussette.getId()));
 
         assertThat(lotService.lister()).extracting(Lot::getTitre).containsExactly("Second", "Premier");
+    }
+
+    @Test
+    void changerLeStatutDuLotMetAJourToutesSesAnnonces() {
+        Lot lot = lotService.creer("alice", "Affaires d'enfant", "Un lot", Set.of(velo.getId(), poussette.getId()));
+
+        lotService.changerStatut("alice", lot.getId(), StatutAnnonce.RESERVEE);
+
+        Lot relu = lotService.trouver(lot.getId());
+        assertThat(relu.getAnnonces()).extracting(Annonce::getStatut).containsOnly(StatutAnnonce.RESERVEE);
+        assertThat(relu.statut()).isEqualTo(StatutAnnonce.RESERVEE);
+    }
+
+    @Test
+    @WithMockUser(username = "bob")
+    void changerLeStatutDuLotEstRefuseAUnAutreUtilisateur() {
+        Lot lot = lotRepository.save(new Lot("Lot d'alice", "Description",
+                utilisateurRepository.findByUsername("alice").orElseThrow(), Set.of(velo)));
+
+        assertThatThrownBy(() -> lotService.changerStatut("bob", lot.getId(), StatutAnnonce.DONNEE))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThat(annonceRepository.findById(velo.getId()).orElseThrow().getStatut())
+                .isEqualTo(StatutAnnonce.DISPONIBLE);
     }
 }

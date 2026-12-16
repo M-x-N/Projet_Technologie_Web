@@ -18,6 +18,12 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
 
     boolean existsByAnnonceId(Long annonceId);
 
+    @Query("""
+            select distinct c from Conversation c left join fetch c.messages m left join fetch m.expediteur
+            where c in :conversations
+            """)
+    List<Conversation> chargerMessages(@Param("conversations") List<Conversation> conversations);
+
     @EntityGraph(attributePaths = { "interesse", "annonce", "annonce.auteur", "lot", "lot.donneur",
             "messages", "messages.expediteur" })
     Optional<Conversation> findDetailById(Long id);

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,8 +25,8 @@ class LotController {
     private final LotService lotService;
 
     @GetMapping(produces = MediaType.TEXT_HTML_VALUE)
-    String lister(Model model) {
-        model.addAttribute("lots", lotService.lister());
+    String lister(@RequestParam(defaultValue = "0") int page, Model model) {
+        model.addAttribute("lots", lotService.lister(page));
         return "lot/liste";
     }
 

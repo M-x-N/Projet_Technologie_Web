@@ -89,6 +89,17 @@ public class ConversationService {
                 PageRequest.of(Math.max(page, 0), TAILLE_PAGE));
     }
 
+    // page web : charge aussi les messages (nombre de non lus) en une requête, sans casser la pagination en base
+    @PreAuthorize("authentication.name == #username")
+    public Page<Conversation> listerAvecMessages(String username, int page) {
+        Page<Conversation> conversations = lister(username, page);
+        if (!conversations.isEmpty()) {
+            // mêmes instances gérées : leurs collections de messages sont initialisées par cette requête
+            conversationRepository.chargerMessages(conversations.getContent());
+        }
+        return conversations;
+    }
+
     @PreAuthorize("authentication.name == #username")
     public long nonLus(String username) {
         return conversationRepository.compterNonLus(username);
