@@ -71,6 +71,28 @@ public class AnnonceController {
         return afficherFormulaire(model);
     }
 
+    @GetMapping(value = "/{id}/edition", produces = MediaType.TEXT_HTML_VALUE)
+    @PreAuthorize("isAuthenticated()")
+    public String edition(@PathVariable Long id, Principal utilisateur, Model model) {
+        Annonce annonce = annonceService.trouverPourAuteur(utilisateur.getName(), id);
+        model.addAttribute("formulaire", FormulaireAnnonce.depuis(annonce));
+        return afficherFormulaireModification(model, id);
+    }
+
+    @PostMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public String modifier(@PathVariable Long id, @Valid @ModelAttribute("formulaire") FormulaireAnnonce formulaire,
+            BindingResult erreurs, Principal utilisateur, Model model, RedirectAttributes redirection) {
+        // l'auteur est vérifié avant la validation : un autre utilisateur reçoit 403, même avec des erreurs
+        annonceService.trouverPourAuteur(utilisateur.getName(), id);
+        if (erreurs.hasErrors()) {
+            return afficherFormulaireModification(model, id);
+        }
+        annonceService.modifier(utilisateur.getName(), id, formulaire);
+        redirection.addFlashAttribute("message", "Votre annonce a été modifiée.");
+        return "redirect:/annonces/" + id;
+    }
+
     @PostMapping
     @PreAuthorize("isAuthenticated()")
     public String publier(@Valid @ModelAttribute("formulaire") FormulaireAnnonce formulaire, BindingResult erreurs,
@@ -85,6 +107,21 @@ public class AnnonceController {
     }
 
     private String afficherFormulaire(Model model) {
+        model.addAttribute("titrePage", "Publier une annonce");
+        model.addAttribute("actionFormulaire", "/annonces");
+        model.addAttribute("libelleBouton", "Publier");
+        return afficherChoix(model);
+    }
+
+    // même template que la publication, avec un autre titre et une autre adresse d'envoi
+    private String afficherFormulaireModification(Model model, Long id) {
+        model.addAttribute("titrePage", "Modifier l'annonce");
+        model.addAttribute("actionFormulaire", "/annonces/" + id);
+        model.addAttribute("libelleBouton", "Enregistrer");
+        return afficherChoix(model);
+    }
+
+    private String afficherChoix(Model model) {
         model.addAttribute("etats", Etat.values());
         model.addAttribute("modesRemise", ModeRemise.values());
         return VUE_FORMULAIRE;

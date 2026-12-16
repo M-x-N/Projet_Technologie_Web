@@ -83,6 +83,20 @@ public class Annonce {
         this.datePublication = LocalDateTime.now();
     }
 
+    // la date de publication et le statut ne changent pas
+    void modifier(String titre, String description, Etat etat, ZoneGeo zone, Set<String> motsCles,
+            Set<ModeRemise> modesRemise) {
+        this.titre = titre;
+        this.description = description;
+        this.etat = etat;
+        this.zone = zone;
+        // on vide puis on remplit les collections au lieu de les remplacer (suivies par JPA)
+        this.motsCles.clear();
+        this.motsCles.addAll(motsCles);
+        this.modesRemise.clear();
+        this.modesRemise.addAll(modesRemise);
+    }
+
     void changerStatut(StatutAnnonce nouveau) {
         if (statut == StatutAnnonce.DONNEE) {
             throw new IllegalStateException("L'annonce " + id + " a déjà été donnée");
