@@ -140,13 +140,30 @@ fieldset.zone legend {
 /* liens et boutons réservés à l'auteur, sur une ligne */
 .gestion {
     display: flex;
-    gap: 1rem;
+    /* passe à la ligne dans une carte étroite au lieu de déborder */
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
     align-items: center;
     margin-bottom: 1rem;
 }
 
+/* dernière ligne d'une carte : pas d'espace vide en dessous */
+article .gestion:last-child {
+    margin-bottom: 0;
+}
+
 .gestion form {
     margin: 0;
+}
+
+/* boutons d'action discrets, à bordure, alignés sur le lien voisin */
+.gestion button[type=submit] {
+    margin: 0;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    background: transparent;
+    color: var(--pico-primary);
 }
 
 /* critères d'une recherche sauvegardée, sur une ligne */
