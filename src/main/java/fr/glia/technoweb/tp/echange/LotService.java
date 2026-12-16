@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import fr.glia.technoweb.tp.annonce.Annonce;
 import fr.glia.technoweb.tp.annonce.AnnonceRepository;
+import fr.glia.technoweb.tp.annonce.AnnonceService;
+import fr.glia.technoweb.tp.annonce.StatutAnnonce;
 import fr.glia.technoweb.tp.compte.Utilisateur;
 import fr.glia.technoweb.tp.compte.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,7 @@ public class LotService {
 
     private final LotRepository lotRepository;
     private final AnnonceRepository annonceRepository;
+    private final AnnonceService annonceService;
     private final UtilisateurRepository utilisateurRepository;
 
     @Transactional
@@ -51,6 +54,18 @@ public class LotService {
             throw new LotInvalideException("Une annonce appartient déjà à un autre lot");
         }
         lot.modifier(titre, description, annoncesDuDonneur(username, annonceIds));
+        return lot;
+    }
+
+    // le statut du lot est dérivé : on met à jour ses annonces, via le service des annonces
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public Lot changerStatut(String username, Long lotId, StatutAnnonce statut) {
+        Lot lot = trouver(lotId);
+        if (!lot.getDonneur().getUsername().equals(username)) {
+            throw new AccessDeniedException("Seul le donneur peut changer le statut de son lot");
+        }
+        lot.getAnnonces().forEach(a -> annonceService.changerStatut(username, a.getId(), statut));
         return lot;
     }
 
