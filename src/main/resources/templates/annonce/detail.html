@@ -7,6 +7,7 @@
     <header th:replace="~{fragments :: navigation}"></header>
     <main>
         <p th:if="${message}" class="confirmation" role="status" th:text="${message}">Confirmation</p>
+        <p th:if="${erreur}" class="alerte" role="alert" th:text="${erreur}">Erreur</p>
         <article>
             <h1 th:text="${annonce.titre}">Titre</h1>
             <p class="meta">
@@ -33,9 +34,13 @@
             </dl>
 
             <!-- réservé à l'auteur (un visiteur anonyme s'appelle « anonymousUser ») -->
-            <p th:if="${#authentication.name == annonce.auteur.username}">
+            <div th:if="${#authentication.name == annonce.auteur.username}" class="gestion">
                 <a th:href="@{/annonces/{id}/edition(id=${annonce.id})}">Modifier l'annonce</a>
-            </p>
+                <form th:action="@{/annonces/{id}/suppression(id=${annonce.id})}" method="post"
+                    onsubmit="return confirm('Supprimer définitivement cette annonce ?')">
+                    <button type="submit" class="secondary">Supprimer</button>
+                </form>
+            </div>
             <div th:replace="~{annonce/actions :: actions(${annonce})}"></div>
         </article>
 

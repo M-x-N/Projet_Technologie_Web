@@ -1,5 +1,6 @@
 package fr.glia.technoweb.tp.annonce;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -21,6 +22,7 @@ public class AnnonceService {
 
     private final AnnonceRepository annonceRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final ApplicationEventPublisher evenements;
 
     public Page<Annonce> lister(int page) {
         return rechercher(CriteresRecherche.aucun(), page);
@@ -71,6 +73,16 @@ public class AnnonceService {
         // modification suivie par JPA : enregistrée à la fin de la transaction
         formulaire.appliquerA(annonce);
         return annonce;
+    }
+
+    // un module qui dépend de l'annonce peut refuser la suppression (AnnonceNonSupprimableException) :
+    // l'exception annule alors toute la transaction
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public void supprimer(String username, Long id) {
+        Annonce annonce = trouverPourAuteur(username, id);
+        evenements.publishEvent(new SuppressionAnnonce(id));
+        annonceRepository.delete(annonce);
     }
 
     // seul l'auteur change le statut de son annonce ; DONNEE est définitif

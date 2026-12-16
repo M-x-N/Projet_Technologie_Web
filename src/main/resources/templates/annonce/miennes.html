@@ -7,6 +7,7 @@
     <header th:replace="~{fragments :: navigation}"></header>
     <main>
         <h1>Mes annonces</h1>
+        <p th:if="${message}" class="confirmation" role="status" th:text="${message}">Confirmation</p>
 
         <p th:if="${annonces.empty}">
             Vous n'avez publié aucune annonce. <a th:href="@{/annonces/nouvelle}">Publier une annonce</a>

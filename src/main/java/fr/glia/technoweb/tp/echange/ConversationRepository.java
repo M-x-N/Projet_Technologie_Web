@@ -16,6 +16,8 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
 
     Optional<Conversation> findByInteresseIdAndLotId(Long interesseId, Long lotId);
 
+    boolean existsByAnnonceId(Long annonceId);
+
     @EntityGraph(attributePaths = { "interesse", "annonce", "annonce.auteur", "lot", "lot.donneur",
             "messages", "messages.expediteur" })
     Optional<Conversation> findDetailById(Long id);
