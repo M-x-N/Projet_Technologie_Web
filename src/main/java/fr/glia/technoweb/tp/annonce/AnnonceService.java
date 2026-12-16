@@ -54,15 +54,30 @@ public class AnnonceService {
         return annonceRepository.save(formulaire.versAnnonce(auteur));
     }
 
+    // l'annonce, seulement si l'utilisateur en est l'auteur (sinon 403)
+    @PreAuthorize("authentication.name == #username")
+    public Annonce trouverPourAuteur(String username, Long id) {
+        Annonce annonce = trouver(id);
+        if (!annonce.getAuteur().getUsername().equals(username)) {
+            throw new AccessDeniedException("Seul l'auteur peut gérer l'annonce " + id);
+        }
+        return annonce;
+    }
+
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public Annonce modifier(String username, Long id, FormulaireAnnonce formulaire) {
+        Annonce annonce = trouverPourAuteur(username, id);
+        // modification suivie par JPA : enregistrée à la fin de la transaction
+        formulaire.appliquerA(annonce);
+        return annonce;
+    }
+
     // seul l'auteur change le statut de son annonce ; DONNEE est définitif
     @Transactional
     @PreAuthorize("authentication.name == #username")
     public Annonce changerStatut(String username, Long id, StatutAnnonce statut) {
-        Annonce annonce = trouver(id);
-        if (!annonce.getAuteur().getUsername().equals(username)) {
-            throw new AccessDeniedException("Seul l'auteur peut changer le statut de l'annonce " + id);
-        }
-        // modification suivie par JPA : enregistrée à la fin de la transaction
+        Annonce annonce = trouverPourAuteur(username, id);
         annonce.changerStatut(statut);
         return annonce;
     }

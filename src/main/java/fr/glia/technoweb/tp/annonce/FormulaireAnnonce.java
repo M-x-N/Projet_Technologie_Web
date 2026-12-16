@@ -50,9 +50,31 @@ public class FormulaireAnnonce {
     @Size(max = 500, message = "Les mots-clés ne doivent pas dépasser 500 caractères")
     private String motsCles;
 
+    // formulaire prérempli pour la modification
+    static FormulaireAnnonce depuis(Annonce annonce) {
+        FormulaireAnnonce formulaire = new FormulaireAnnonce();
+        formulaire.titre = annonce.getTitre();
+        formulaire.description = annonce.getDescription();
+        formulaire.etat = annonce.getEtat();
+        formulaire.ville = annonce.getZone().getVille();
+        formulaire.region = annonce.getZone().getRegion();
+        formulaire.pays = annonce.getZone().getPays();
+        formulaire.modesRemise = new HashSet<>(annonce.getModesRemise());
+        formulaire.motsCles = String.join(", ", annonce.getMotsCles());
+        return formulaire;
+    }
+
     Annonce versAnnonce(Utilisateur auteur) {
-        ZoneGeo zone = new ZoneGeo(ville.strip(), region.strip(), pays.strip());
-        return new Annonce(auteur, titre.strip(), description.strip(), etat, zone,
+        return new Annonce(auteur, titre.strip(), description.strip(), etat, zone(),
                 MotsCles.depuisSaisie(motsCles), modesRemise);
+    }
+
+    void appliquerA(Annonce annonce) {
+        annonce.modifier(titre.strip(), description.strip(), etat, zone(), MotsCles.depuisSaisie(motsCles),
+                modesRemise);
+    }
+
+    private ZoneGeo zone() {
+        return new ZoneGeo(ville.strip(), region.strip(), pays.strip());
     }
 }

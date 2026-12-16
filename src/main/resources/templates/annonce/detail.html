@@ -32,6 +32,10 @@
                 </dd>
             </dl>
 
+            <!-- réservé à l'auteur (un visiteur anonyme s'appelle « anonymousUser ») -->
+            <p th:if="${#authentication.name == annonce.auteur.username}">
+                <a th:href="@{/annonces/{id}/edition(id=${annonce.id})}">Modifier l'annonce</a>
+            </p>
             <div th:replace="~{annonce/actions :: actions(${annonce})}"></div>
         </article>
 

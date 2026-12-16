@@ -17,6 +17,7 @@
                 <article>
                     <h2><a th:href="@{/annonces/{id}(id=${annonce.id})}" th:text="${annonce.titre}">Titre</a></h2>
                     <p th:text="#{'statut.' + ${annonce.statut}}">Statut</p>
+                    <p><a th:href="@{/annonces/{id}/edition(id=${annonce.id})}">Modifier</a></p>
                     <p class="meta">
                         <span th:text="${annonce.zone?.ville}">Ville</span>
                         · <span th:text="${#temporals.format(annonce.datePublication, 'dd/MM/yyyy')}">Date</span>

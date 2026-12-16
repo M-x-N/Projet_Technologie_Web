@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="fr">
 
-<head th:replace="~{fragments :: head('Publier une annonce')}"></head>
+<head th:replace="~{fragments :: head(${titrePage})}"></head>
 
 <body>
     <header th:replace="~{fragments :: navigation}"></header>
     <main>
-        <h1>Publier une annonce</h1>
+        <h1 th:text="${titrePage}">Publier une annonce</h1>
         <!-- aria-invalid colore le champ en rouge avec Pico, le message est dans le small -->
-        <form th:action="@{/annonces}" th:object="${formulaire}" method="post">
+        <form th:action="@{${actionFormulaire}}" th:object="${formulaire}" method="post">
             <label>Titre
                 <input type="text" th:field="*{titre}" maxlength="100" required
                     th:aria-invalid="${#fields.hasErrors('titre')} ? 'true' : null">
@@ -62,7 +62,7 @@
                 <small th:if="${#fields.hasErrors('motsCles')}" th:errors="*{motsCles}">Erreur</small>
             </label>
 
-            <button type="submit">Publier</button>
+            <button type="submit" th:text="${libelleBouton}">Publier</button>
         </form>
     </main>
 </body>
