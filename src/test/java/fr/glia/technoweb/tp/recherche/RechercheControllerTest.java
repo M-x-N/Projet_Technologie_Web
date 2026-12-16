@@ -112,4 +112,41 @@ class RechercheControllerTest {
 
         assertThat(rechercheRepository.existsById(id)).isTrue();
     }
+
+    @Test
+    @WithMockUser(username = "alice")
+    void sauvegarderEnregistreLaRecherche() throws Exception {
+        mockMvc.perform(post("/recherches").with(csrf()).param("nom", "Tables a Lyon").param("motCle", "table").param("ville", "Lyon"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/recherches"))
+                .andExpect(flash().attribute("message", "Votre recherche a été sauvegardée."));
+        assertThat(rechercheRepository.findByProprietaireUsernameOrderByDateCreationDescIdDesc("alice"))
+                .extracting(RechercheSauvegardee::getNom)
+                .contains("Tables a Lyon");
+    }
+
+    @Test
+    @WithMockUser(username = "alice")
+    void sauvegardeSansNomEstRefuse() throws Exception {
+        mockMvc.perform(post("/recherches").with(csrf()).param("nom", "").param("ville", "Lyon"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/annonces?ville=Lyon"))
+                .andExpect(flash().attribute("erreur", "Le nom de la recherche est obligatoire."));
+        assertThat(rechercheRepository.count()).isEqualTo(2);
+    }
+
+    @Test
+    @WithMockUser(username = "alice")
+    void leFormulaireDeSauvegardeEstProposeAuxConnectes() throws Exception {
+        mockMvc.perform(get("/annonces").accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("action=\"/recherches\"")));
+    }
+
+    @Test
+    void leFormulaireDeSauvegardeNEstPasProposeAuxAnonymes() throws Exception {
+        mockMvc.perform(get("/annonces").accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("action=\"/recherches\""))));
+    }
 }

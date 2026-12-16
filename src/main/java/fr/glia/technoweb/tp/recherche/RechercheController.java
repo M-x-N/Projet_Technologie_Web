@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import fr.glia.technoweb.tp.annonce.CriteresRecherche;
 import lombok.RequiredArgsConstructor;
 
 // pages HTML des recherches sauvegardées ; /recherches n'est pas public dans la configuration de sécurité
@@ -27,6 +29,31 @@ public class RechercheController {
                 .map(recherche -> new LigneRecherche(recherche, UrlAnnonces.pour(recherche.criteresRecherche())))
                 .toList());
         return "recherche/liste";
+    }
+
+    // formulaire de la liste des annonces : le nom saisi et les critères en cours (champs cachés)
+    @PostMapping
+    public String sauvegarder(@RequestParam(defaultValue = "") String nom, CriteresRecherche criteres,
+            Principal utilisateur, RedirectAttributes redirection) {
+        String erreur = verifierNom(nom);
+        if (erreur != null) {
+            // retour sur la même recherche pour ne pas perdre les critères
+            redirection.addFlashAttribute("erreur", erreur);
+            return "redirect:" + UrlAnnonces.pour(criteres);
+        }
+        rechercheService.sauvegarder(utilisateur.getName(), nom, criteres);
+        redirection.addFlashAttribute("message", "Votre recherche a été sauvegardée.");
+        return "redirect:/recherches";
+    }
+
+    private static String verifierNom(String nom) {
+        if (nom.isBlank()) {
+            return "Le nom de la recherche est obligatoire.";
+        }
+        if (nom.strip().length() > RechercheSauvegardee.NOM_MAX) {
+            return "Le nom de la recherche ne doit pas dépasser " + RechercheSauvegardee.NOM_MAX + " caractères.";
+        }
+        return null;
     }
 
     // un formulaire HTML n'envoie que GET ou POST : la bascule est une sous-ressource

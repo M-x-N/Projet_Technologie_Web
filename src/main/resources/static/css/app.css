@@ -51,6 +51,23 @@ form.recherche button {
     margin-bottom: calc(var(--pico-spacing) * 1.375);
 }
 
+/* sauvegarde de la recherche en cours : champ du nom et bouton sur une ligne */
+form.sauvegarde {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    align-items: end;
+}
+
+form.sauvegarde label {
+    flex: 1 1 16rem;
+}
+
+form.sauvegarde button {
+    width: auto;
+    margin-bottom: calc(var(--pico-spacing) * 1.375);
+}
+
 /* liste des annonces sous forme de cartes */
 ul.cartes {
     display: grid;
