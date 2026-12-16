@@ -29,6 +29,19 @@
             <button type="submit">Rechercher</button>
         </form>
 
+        <!-- sauvegarde de la recherche en cours : les critères sont recopiés en champs cachés -->
+        <form sec:authorize="isAuthenticated()" class="sauvegarde" th:action="@{/recherches}" method="post">
+            <input type="hidden" name="texte" th:value="${criteres.texte}">
+            <input type="hidden" name="motCle" th:value="${criteres.motCle}">
+            <input type="hidden" name="ville" th:value="${criteres.ville}">
+            <input type="hidden" name="region" th:value="${criteres.region}">
+            <input type="hidden" name="etat" th:value="${criteres.etat}">
+            <input type="hidden" name="modeRemise" th:value="${criteres.modeRemise}">
+            <label>Nom de la recherche <input type="text" name="nom" maxlength="100" required></label>
+            <button type="submit" class="secondary">Sauvegarder cette recherche</button>
+        </form>
+        <p th:if="${erreur}" class="alerte" role="alert" th:text="${erreur}">Erreur</p>
+
         <p th:if="${annonces.empty and criteres.estVide()}">Aucune annonce pour le moment.</p>
         <p th:if="${annonces.empty and !criteres.estVide()}">Aucune annonce ne correspond à votre recherche.</p>
 

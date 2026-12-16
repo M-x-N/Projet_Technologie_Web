@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Mes recherches')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Mes recherches</h1>
+        <p th:if="${message}" class="confirmation" role="status" th:text="${message}">Confirmation</p>
+
+        <p th:if="${recherches.empty}">
+            Vous n'avez sauvegardé aucune recherche. Lancez une recherche depuis la
+            <a th:href="@{/annonces}">liste des annonces</a> puis sauvegardez-la.
+        </p>
+
+        <ul class="cartes" th:unless="${recherches.empty}">
+            <li th:each="ligne : ${recherches}" th:with="r=${ligne.recherche}, c=${r.criteresRecherche()}">
+                <article>
+                    <h2 th:text="${r.nom}">Nom</h2>
+                    <!-- uniquement les critères renseignés -->
+                    <ul class="criteres">
+                        <li th:if="${c.texte}" th:text="|Texte : ${c.texte}|">Texte</li>
+                        <li th:if="${c.motCle}" th:text="|Mot-clé : ${c.motCle}|">Mot-clé</li>
+                        <li th:if="${c.ville}" th:text="|Ville : ${c.ville}|">Ville</li>
+                        <li th:if="${c.region}" th:text="|Région : ${c.region}|">Région</li>
+                        <li th:if="${c.etat}" th:text="#{'etat.' + ${c.etat}}">État</li>
+                        <li th:if="${c.modeRemise}" th:text="#{'modeRemise.' + ${c.modeRemise}}">Remise</li>
+                        <li th:if="${c.estVide()}">Toutes les annonces</li>
+                    </ul>
+                    <p th:text="${r.notificationsActives} ? 'Notifications activées' : 'Notifications désactivées'"
+                       class="meta">Notifications</p>
+                    <div class="gestion">
+                        <a th:href="@{${ligne.urlAnnonces}}">Relancer</a>
+                        <form th:action="@{/recherches/{id}/notifications(id=${r.id})}" method="post">
+                            <button type="submit" class="secondary"
+                                    th:text="${r.notificationsActives} ? 'Désactiver les notifications' : 'Activer les notifications'">
+                                Basculer
+                            </button>
+                        </form>
+                        <form th:action="@{/recherches/{id}/suppression(id=${r.id})}" method="post"
+                              onsubmit="return confirm('Supprimer cette recherche ?');">
+                            <button type="submit" class="secondary">Supprimer</button>
+                        </form>
+                    </div>
+                </article>
+            </li>
+        </ul>
+    </main>
+</body>
+
+</html>
