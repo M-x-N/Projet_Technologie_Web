@@ -131,3 +131,15 @@ fieldset.zone legend {
 .gestion form {
     margin: 0;
 }
+
+/* critères d'une recherche sauvegardée, sur une ligne */
+.criteres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    padding: 0;
+}
+
+.criteres li {
+    list-style: none;
+}
