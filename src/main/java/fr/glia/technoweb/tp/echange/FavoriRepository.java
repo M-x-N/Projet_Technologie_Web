@@ -32,4 +32,6 @@ public interface FavoriRepository extends JpaRepository<Favori, Long> {
     Set<Long> idsAnnoncesDeUtilisateur(String username);
 
     long deleteByUtilisateurUsernameAndAnnonceId(String username, Long annonceId);
+
+    long deleteByAnnonceId(Long annonceId);
 }

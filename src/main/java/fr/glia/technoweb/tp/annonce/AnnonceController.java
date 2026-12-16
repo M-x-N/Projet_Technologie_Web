@@ -106,6 +106,20 @@ public class AnnonceController {
         return "redirect:/annonces/" + annonce.getId();
     }
 
+    // les formulaires HTML ne savent envoyer que GET et POST, d'où /suppression plutôt que DELETE
+    @PostMapping("/{id}/suppression")
+    @PreAuthorize("isAuthenticated()")
+    public String supprimer(@PathVariable Long id, Principal utilisateur, RedirectAttributes redirection) {
+        try {
+            annonceService.supprimer(utilisateur.getName(), id);
+        } catch (AnnonceNonSupprimableException refus) {
+            redirection.addFlashAttribute("erreur", refus.getMessage());
+            return "redirect:/annonces/" + id;
+        }
+        redirection.addFlashAttribute("message", "Votre annonce a été supprimée.");
+        return "redirect:/annonces/miennes";
+    }
+
     private String afficherFormulaire(Model model) {
         model.addAttribute("titrePage", "Publier une annonce");
         model.addAttribute("actionFormulaire", "/annonces");
