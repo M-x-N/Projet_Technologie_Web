@@ -21,9 +21,9 @@ class ConversationController {
     private final ConversationService conversationService;
 
     @GetMapping
-    String lister(Principal utilisateur, Model model) {
+    String lister(@RequestParam(defaultValue = "0") int page, Principal utilisateur, Model model) {
         model.addAttribute("moi", utilisateur.getName());
-        model.addAttribute("conversations", conversationService.lister(utilisateur.getName()));
+        model.addAttribute("conversations", conversationService.listerAvecMessages(utilisateur.getName(), page));
         return "conversation/liste";
     }
 

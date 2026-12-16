@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<body>
+    <!-- base : chemin de la liste ; page : Page Spring ; precedent / suivant : libellés accordés au genre -->
+    <nav class="pagination" th:fragment="pagination(page, base, precedent, suivant)" th:if="${page.totalPages > 1}">
+        <a th:if="${page.hasPrevious()}" th:href="@{${base}(page=${page.number - 1})}" th:text="${precedent}">Précédents</a>
+        <span th:text="|Page ${page.number + 1} sur ${page.totalPages}|">Page</span>
+        <a th:if="${page.hasNext()}" th:href="@{${base}(page=${page.number + 1})}" th:text="${suivant}">Suivants</a>
+    </nav>
+</body>
+
+</html>

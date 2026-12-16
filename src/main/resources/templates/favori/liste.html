@@ -15,6 +15,7 @@
                 — <span th:text="#{'statut.' + ${annonce.statut}}">Statut</span>
             </li>
         </ul>
+        <nav th:replace="~{pagination :: pagination(${annonces}, '/favoris', 'Précédents', 'Suivants')}"></nav>
     </main>
 </body>
 

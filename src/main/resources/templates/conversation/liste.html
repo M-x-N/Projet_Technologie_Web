@@ -18,6 +18,7 @@
                 </span>
             </li>
         </ul>
+        <nav th:replace="~{pagination :: pagination(${conversations}, '/conversations', 'Précédentes', 'Suivantes')}"></nav>
     </main>
 </body>
 
