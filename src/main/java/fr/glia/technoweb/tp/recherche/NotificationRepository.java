@@ -12,8 +12,8 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @EntityGraph(attributePaths = { "annonce", "recherche" })
     List<Notification> findByDestinataireUsernameOrderByDateCreationDescIdDesc(String username);
 
-    // destinataire chargé tout de suite pour le contrôle d'accès
-    @EntityGraph(attributePaths = "destinataire")
+    // destinataire pour le contrôle d'accès, annonce et recherche pour la représentation HAL
+    @EntityGraph(attributePaths = { "destinataire", "annonce", "recherche" })
     Optional<Notification> findDetailById(Long id);
 
     // tout est chargé pour écrire le courriel après la fin de la transaction de publication
