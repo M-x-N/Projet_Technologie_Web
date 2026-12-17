@@ -53,7 +53,16 @@ public class AnnonceService {
     @PreAuthorize("authentication.name == #username")
     public Annonce publier(String username, FormulaireAnnonce formulaire) {
         Utilisateur auteur = utilisateurRepository.findByUsername(username).orElseThrow();
-        return annonceRepository.save(formulaire.versAnnonce(auteur));
+        Annonce annonce = annonceRepository.save(formulaire.versAnnonce(auteur));
+        // les recherches sauvegardées réagissent ici (notifications)
+        evenements.publishEvent(new PublicationAnnonce(annonce.getId(), username));
+        return annonce;
+    }
+
+    // l'annonce répond-elle à ces critères ? même requête que la recherche, restreinte à une annonce
+    public boolean correspond(Long id, CriteresRecherche criteres) {
+        return annonceRepository.exists(AnnonceSpecifications.depuis(criteres)
+                .and((annonce, requete, cb) -> cb.equal(annonce.get("id"), id)));
     }
 
     // l'annonce, seulement si l'utilisateur en est l'auteur (sinon 403)
