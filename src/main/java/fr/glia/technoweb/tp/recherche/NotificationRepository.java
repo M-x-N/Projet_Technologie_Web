@@ -16,6 +16,10 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @EntityGraph(attributePaths = "destinataire")
     Optional<Notification> findDetailById(Long id);
 
+    // tout est chargé pour écrire le courriel après la fin de la transaction de publication
+    @EntityGraph(attributePaths = { "destinataire", "annonce", "recherche" })
+    List<Notification> findByAnnonceId(Long annonceId);
+
     long countByDestinataireUsernameAndLueFalse(String username);
 
     long deleteByAnnonceId(Long annonceId);
