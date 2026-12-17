@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import fr.glia.technoweb.tp.annonce.Annonce;
 import fr.glia.technoweb.tp.annonce.AnnonceIntrouvableException;
 import fr.glia.technoweb.tp.annonce.AnnonceRepository;
+import fr.glia.technoweb.tp.annonce.AnnonceService;
+import fr.glia.technoweb.tp.annonce.StatutAnnonce;
 import fr.glia.technoweb.tp.compte.Utilisateur;
 import fr.glia.technoweb.tp.compte.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,8 @@ public class ConversationService {
     private final AnnonceRepository annonceRepository;
     private final LotRepository lotRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final AnnonceService annonceService;
+    private final LotService lotService;
 
     @Transactional
     @PreAuthorize("authentication.name == #username")
@@ -75,6 +79,22 @@ public class ConversationService {
     public Conversation consulter(String username, Long conversationId) {
         Conversation conversation = trouverPourParticipant(username, conversationId);
         conversation.marquerLusPour(username);
+        return conversation;
+    }
+
+    // le donneur seul marque le don réservé ou conclu, via les services de l'annonce ou du lot
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public Conversation changerStatutDuDon(String username, Long conversationId, StatutAnnonce statut) {
+        Conversation conversation = trouverPourParticipant(username, conversationId);
+        if (!conversation.getDonneur().getUsername().equals(username)) {
+            throw new AccessDeniedException("Seul le donneur peut changer le statut du don");
+        }
+        if (conversation.getAnnonce() != null) {
+            annonceService.changerStatut(username, conversation.getAnnonce().getId(), statut);
+        } else {
+            lotService.changerStatut(username, conversation.getLot().getId(), statut);
+        }
         return conversation;
     }
 

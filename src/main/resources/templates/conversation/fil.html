@@ -15,7 +15,19 @@
         <p class="meta">
             <span th:text="${conversation.interesse.username}">intéressé</span>
             et <span th:text="${conversation.donneur.username}">donneur</span>
+            — don : <strong th:text="#{'statut.' + ${conversation.statutDuDon()}}">Statut</strong>
         </p>
+
+        <form th:if="${moi == conversation.donneur.username}"
+              th:action="@{/conversations/{id}/statut(id=${conversation.id})}" method="post">
+            <label for="statut">Statut du don</label>
+            <select id="statut" name="statut">
+                <option th:each="s : ${T(fr.glia.technoweb.tp.annonce.StatutAnnonce).values()}"
+                        th:value="${s}" th:text="#{'statut.' + ${s}}"
+                        th:selected="${s == conversation.statutDuDon()}">Statut</option>
+            </select>
+            <button type="submit">Changer le statut</button>
+        </form>
 
         <p th:if="${erreur != null}" th:text="${erreur}" role="alert">Erreur</p>
 

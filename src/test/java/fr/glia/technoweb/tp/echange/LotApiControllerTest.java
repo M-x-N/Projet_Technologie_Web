@@ -171,4 +171,29 @@ class LotApiControllerTest {
                         .accept(MediaTypes.HAL_JSON).content(json("Pris", "Pris", deBob.getId())))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    @WithMockUser("alice")
+    void leDonneurChangeLeStatutEnHal() throws Exception {
+        mockMvc.perform(put("/lots/{id}/statut", lot.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaTypes.HAL_JSON).content("{\"statut\":\"DONNEE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statut").value("DONNEE"));
+    }
+
+    @Test
+    @WithMockUser("bob")
+    void unAutreNePeutPasChangerLeStatutEnHal() throws Exception {
+        mockMvc.perform(put("/lots/{id}/statut", lot.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaTypes.HAL_JSON).content("{\"statut\":\"DONNEE\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser("alice")
+    void unStatutAbsentRenvoie400() throws Exception {
+        mockMvc.perform(put("/lots/{id}/statut", lot.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaTypes.HAL_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+    }
 }

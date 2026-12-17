@@ -36,6 +36,8 @@ Application autonome permettant à des personnes de donner des objets sous forme
 
 **Interface web** : application web simple (HTML rendu côté serveur avec Thymeleaf).
 
+**Production** : PostgreSQL, migrations Flyway, sessions en base, reverse proxy, ETag / `Cache-Control`, pagination.
+
 **Multi-clients** : mêmes ressources accessibles en HTML et en JSON/HAL (négociation de contenu, hypermédia) pour faciliter l'intégration de clients spécifiques.
 
 ## Stack technique
@@ -53,7 +55,7 @@ Technologies
 - Spring Mail
 - Bean Validation
 - H2
-- PostgreSQL
+- PostgreSQL + Flyway (migrations)
 - Lombok
 - Spring Boot Actuator
 - Maven (wrapper `mvnw`)
@@ -106,7 +108,7 @@ Configuration commune dans `src/main/resources/application.properties`, complét
 | Profil         | Fichier                       | Usage                                                                                                                 |
 | -------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `dev` (défaut) | `application-dev.properties`  | Développement local : base H2 en mémoire, console H2 (`/h2-console`), schéma recréé à chaque démarrage                |
-| `prod`         | `application-prod.properties` | Déploiement : PostgreSQL, schéma validé (jamais modifié automatiquement), sessions en base, derrière un reverse proxy |
+| `prod`         | `application-prod.properties` | Déploiement : PostgreSQL, schéma créé par Flyway puis validé par Hibernate, sessions en base, derrière un reverse proxy |
 
 Le profil prod se règle par variables d'environnement :
 
@@ -117,9 +119,9 @@ Le profil prod se règle par variables d'environnement :
 | `DB_PASSWORD`                                          | Mot de passe de la base                                     | oui         |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD` | Serveur SMTP pour les notifications                         | non         |
 
-Reverse proxy : en prod, `server.forward-headers-strategy=framework` fait lire à l'application les en-têtes `X-Forwarded-*` ; le HTTPS est géré en amont.
+Migrations : `src/main/resources/db/migration/V*__*.sql`, appliquées au démarrage en prod. Une entité modifiée exige une nouvelle migration (`MigrationsFlywayTest` vérifie le schéma).
 
-Tant que la configuration de sécurité n'est pas écrite (phase M2), Spring Security protège toutes les pages, y compris `/h2-console`.
+Reverse proxy : en prod, `server.forward-headers-strategy=framework` fait lire à l'application les en-têtes `X-Forwarded-*` ; le HTTPS est géré en amont.
 
 ## Architecture
 
@@ -142,11 +144,9 @@ Organisation :
 | Annonces                | `/annonces`                                      | `GET`, `POST`                  | `text/html`, `application/hal+json` |
 | Annonce                 | `/annonces/{id}`                                 | `GET`, `PUT`, `DELETE`         | `text/html`, `application/hal+json` |
 | Recherche d'annonces    | `/annonces?motsCles=…&zone=…&etat=…`             | `GET`                          | `text/html`, `application/hal+json` |
-| Lots                    | `/lots`, `/lots/{id}`                            | `GET`, `POST`, `PUT`, `DELETE` | `text/html`, `application/hal+json` |
-| Favoris                 | `/favoris`                                       | `GET`, `POST`, `DELETE`        | `text/html`, `application/hal+json` |
 | Recherches sauvegardées | `/recherches`                                    | `GET`, `POST`, `DELETE`        | `text/html`, `application/hal+json` |
-| Conversations           | `/conversations`, `/conversations/{id}/messages` | `GET`, `POST`                  | `text/html`, `application/hal+json` |
-| Compte                  | `/compte` (inscription, connexion)               | `GET`, `POST`                  | `text/html`                         |
+
+Le détail des ressources des comptes et des échanges (utilisateurs, lots, favoris, conversations) est dans [schema.md](schema.md).
 
 Les clients choisissent la représentation via l'en-tête `Accept` (négociation de contenu) ; les ressources exposent leurs liens (hypermédia) pour guider les clients.
 

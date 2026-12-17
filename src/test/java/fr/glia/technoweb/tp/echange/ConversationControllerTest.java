@@ -27,6 +27,7 @@ import fr.glia.technoweb.tp.annonce.Annonce;
 import fr.glia.technoweb.tp.annonce.AnnonceRepository;
 import fr.glia.technoweb.tp.annonce.Etat;
 import fr.glia.technoweb.tp.annonce.ModeRemise;
+import fr.glia.technoweb.tp.annonce.StatutAnnonce;
 import fr.glia.technoweb.tp.annonce.ZoneGeo;
 import fr.glia.technoweb.tp.compte.Utilisateur;
 import fr.glia.technoweb.tp.compte.UtilisateurRepository;
@@ -198,5 +199,38 @@ class ConversationControllerTest {
     void laPageDUnLotProposeDeContacterLeDonneur() throws Exception {
         mockMvc.perform(get("/lots/" + lot.getId()).accept(MediaType.TEXT_HTML))
                 .andExpect(content().string(containsString("/conversations/lots/" + lot.getId())));
+    }
+
+    @Test
+    @WithMockUser("alice")
+    void leDonneurMarqueLeDonConclu() throws Exception {
+        mockMvc.perform(post("/conversations/" + conversationId + "/statut").with(csrf())
+                        .param("statut", "DONNEE"))
+                .andExpect(redirectedUrl("/conversations/" + conversationId));
+
+        assertThat(annonceRepository.findAll()).extracting(Annonce::getStatut)
+                .containsOnly(StatutAnnonce.DONNEE);
+    }
+
+    @Test
+    @WithMockUser("bob")
+    void linteresseNePeutPasMarquerLeDon() throws Exception {
+        mockMvc.perform(post("/conversations/" + conversationId + "/statut").with(csrf())
+                        .param("statut", "DONNEE"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser("alice")
+    void leFilProposeLeStatutAuDonneurSeulement() throws Exception {
+        mockMvc.perform(get("/conversations/" + conversationId))
+                .andExpect(content().string(containsString("/conversations/" + conversationId + "/statut")));
+    }
+
+    @Test
+    @WithMockUser("bob")
+    void leFilNeProposePasLeStatutALInteresse() throws Exception {
+        mockMvc.perform(get("/conversations/" + conversationId))
+                .andExpect(content().string(not(containsString("/conversations/" + conversationId + "/statut"))));
     }
 }

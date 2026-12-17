@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Set;
@@ -194,5 +195,31 @@ class ConversationApiControllerTest {
     void contacterSonPropreDonRenvoie422() throws Exception {
         mockMvc.perform(ecriture(post("/conversations/annonces/{id}", velo.getId()), "Moi"))
                 .andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
+    @WithMockUser("alice")
+    void leDonneurChangeLeStatutDuDonEnHal() throws Exception {
+        mockMvc.perform(put("/conversations/{id}/statut", conversationId).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).accept(MediaTypes.HAL_JSON)
+                        .content("{\"statut\":\"RESERVEE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statutDon").value("RESERVEE"));
+    }
+
+    @Test
+    @WithMockUser("bob")
+    void linteresseNePeutPasChangerLeStatutEnHal() throws Exception {
+        mockMvc.perform(put("/conversations/{id}/statut", conversationId).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).accept(MediaTypes.HAL_JSON)
+                        .content("{\"statut\":\"DONNEE\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser("alice")
+    void leDetailExposeLeStatutDuDon() throws Exception {
+        mockMvc.perform(get("/conversations/{id}", conversationId).accept(MediaTypes.HAL_JSON))
+                .andExpect(jsonPath("$.statutDon").value("DISPONIBLE"));
     }
 }
