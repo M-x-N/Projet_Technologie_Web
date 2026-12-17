@@ -119,8 +119,6 @@ Le profil prod se règle par variables d'environnement :
 
 Reverse proxy : en prod, `server.forward-headers-strategy=framework` fait lire à l'application les en-têtes `X-Forwarded-*` ; le HTTPS est géré en amont.
 
-Tant que la configuration de sécurité n'est pas écrite (phase M2), Spring Security protège toutes les pages, y compris `/h2-console`.
-
 ## Architecture
 
 Principe : **appli autonome** (serveur web embarqué, base embarquée en développement) mais découplée pour la production (base PostgreSQL, sessions partagées, répartition de charge).
@@ -142,11 +140,9 @@ Organisation :
 | Annonces                | `/annonces`                                      | `GET`, `POST`                  | `text/html`, `application/hal+json` |
 | Annonce                 | `/annonces/{id}`                                 | `GET`, `PUT`, `DELETE`         | `text/html`, `application/hal+json` |
 | Recherche d'annonces    | `/annonces?motsCles=…&zone=…&etat=…`             | `GET`                          | `text/html`, `application/hal+json` |
-| Lots                    | `/lots`, `/lots/{id}`                            | `GET`, `POST`, `PUT`, `DELETE` | `text/html`, `application/hal+json` |
-| Favoris                 | `/favoris`                                       | `GET`, `POST`, `DELETE`        | `text/html`, `application/hal+json` |
 | Recherches sauvegardées | `/recherches`                                    | `GET`, `POST`, `DELETE`        | `text/html`, `application/hal+json` |
-| Conversations           | `/conversations`, `/conversations/{id}/messages` | `GET`, `POST`                  | `text/html`, `application/hal+json` |
-| Compte                  | `/compte` (inscription, connexion)               | `GET`, `POST`                  | `text/html`                         |
+
+Le détail des ressources des comptes et des échanges (utilisateurs, lots, favoris, conversations) est dans [schema.md](schema.md).
 
 Les clients choisissent la représentation via l'en-tête `Accept` (négociation de contenu) ; les ressources exposent leurs liens (hypermédia) pour guider les clients.
 
