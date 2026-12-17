@@ -17,16 +17,16 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-// réponses conditionnelles (ETag / If-None-Match) et Cache-Control des lectures HAL de Max
+// réponses conditionnelles (ETag / If-None-Match) et Cache-Control des lectures HAL
 // seules les lectures JSON sont concernées : les pages HTML dépendent de la session (CSRF, navigation)
 @Configuration
 class ReponsesConditionnellesConfig {
 
     // ressources lisibles sans connexion : cache partagé autorisé (CDN, reverse proxy)
-    static final String[] PUBLIQUES = { "/lots", "/lots/*" };
+    static final String[] PUBLIQUES = { "/lots", "/lots/*", "/annonces", "/annonces/*" };
     // ressources réservées aux connectés : jamais dans un cache partagé
     static final String[] PRIVEES = { "/utilisateurs/*", "/favoris", "/favoris/*", "/conversations",
-            "/conversations/*" };
+            "/conversations/*", "/recherches", "/recherches/*", "/notifications", "/notifications/*" };
 
     @Bean
     FilterRegistrationBean<ShallowEtagHeaderFilter> filtreEtag() {
@@ -66,12 +66,24 @@ class ReponsesConditionnellesConfig {
 
     private static CacheControl politique(HttpServletRequest requete) {
         String chemin = requete.getRequestURI().substring(requete.getContextPath().length());
-        if (chemin.equals("/lots") || chemin.startsWith("/lots/")) {
+        // une personne connectée reçoit des liens qui lui sont propres (favori, contacter...) : jamais partagé
+        if (estPublique(chemin) && requete.getUserPrincipal() == null) {
             // le client peut réutiliser 1 minute, puis revalide par ETag
             return CacheControl.maxAge(Duration.ofMinutes(1)).cachePublic();
         }
         // toujours revalidé : le contenu dépend de l'utilisateur connecté
         return CacheControl.noCache().cachePrivate();
+    }
+
+    // "/lots" et "/lots/*" couvrent la liste et le détail : même découpage que les motifs du filtre
+    private static boolean estPublique(String chemin) {
+        for (String motif : PUBLIQUES) {
+            String racine = motif.replace("/*", "");
+            if (chemin.equals(racine) || chemin.startsWith(racine + "/")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean lectureJson(HttpServletRequest requete) {
