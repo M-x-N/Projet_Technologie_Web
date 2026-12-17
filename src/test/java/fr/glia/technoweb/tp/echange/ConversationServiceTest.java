@@ -18,6 +18,7 @@ import fr.glia.technoweb.tp.annonce.AnnonceIntrouvableException;
 import fr.glia.technoweb.tp.annonce.AnnonceRepository;
 import fr.glia.technoweb.tp.annonce.Etat;
 import fr.glia.technoweb.tp.annonce.ModeRemise;
+import fr.glia.technoweb.tp.annonce.StatutAnnonce;
 import fr.glia.technoweb.tp.annonce.ZoneGeo;
 import fr.glia.technoweb.tp.compte.Utilisateur;
 import fr.glia.technoweb.tp.compte.UtilisateurRepository;
@@ -210,5 +211,47 @@ class ConversationServiceTest {
         Conversation conversation = Conversation.surAnnonce(bob, velo);
         conversation.ajouterMessage(bob, "Bonjour");
         return conversation;
+    }
+
+    @Test
+    @WithMockUser(username = "alice")
+    void leDonneurMarqueLeDonConclu() {
+        Long id = conversationRepository.save(conversationDeBob()).getId();
+
+        conversationService.changerStatutDuDon("alice", id, StatutAnnonce.DONNEE);
+
+        assertThat(annonceRepository.findById(velo.getId()).orElseThrow().getStatut())
+                .isEqualTo(StatutAnnonce.DONNEE);
+    }
+
+    @Test
+    @WithMockUser(username = "alice")
+    void surUneConversationDeLotLeStatutGagneToutesLesAnnonces() {
+        Long id = conversationRepository.save(Conversation.surLot(
+                utilisateurRepository.findByUsername("bob").orElseThrow(), lot)).getId();
+
+        conversationService.changerStatutDuDon("alice", id, StatutAnnonce.RESERVEE);
+
+        assertThat(annonceRepository.findById(velo.getId()).orElseThrow().getStatut())
+                .isEqualTo(StatutAnnonce.RESERVEE);
+    }
+
+    @Test
+    void linteresseNePeutPasChangerLeStatutDuDon() {
+        Long id = conversationRepository.save(conversationDeBob()).getId();
+
+        assertThatThrownBy(() -> conversationService.changerStatutDuDon("bob", id, StatutAnnonce.DONNEE))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThat(annonceRepository.findById(velo.getId()).orElseThrow().getStatut())
+                .isEqualTo(StatutAnnonce.DISPONIBLE);
+    }
+
+    @Test
+    @WithMockUser(username = "claire")
+    void unTiersNePeutPasChangerLeStatutDuDon() {
+        Long id = conversationRepository.save(conversationDeBob()).getId();
+
+        assertThatThrownBy(() -> conversationService.changerStatutDuDon("claire", id, StatutAnnonce.DONNEE))
+                .isInstanceOf(AccessDeniedException.class);
     }
 }

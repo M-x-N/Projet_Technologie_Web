@@ -7,6 +7,7 @@ import java.util.List;
 import org.hibernate.annotations.Check;
 
 import fr.glia.technoweb.tp.annonce.Annonce;
+import fr.glia.technoweb.tp.annonce.StatutAnnonce;
 import fr.glia.technoweb.tp.compte.Utilisateur;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -90,6 +91,11 @@ public class Conversation {
 
     public Utilisateur getDonneur() {
         return annonce != null ? annonce.getAuteur() : lot.getDonneur();
+    }
+
+    // statut de l'objet ou du lot dont on discute
+    public StatutAnnonce statutDuDon() {
+        return annonce != null ? annonce.getStatut() : lot.statut();
     }
 
     public boolean participe(String username) {
