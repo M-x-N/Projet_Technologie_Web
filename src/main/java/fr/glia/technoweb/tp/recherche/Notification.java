@@ -58,4 +58,8 @@ public class Notification {
         this.recherche = recherche;
         this.dateCreation = LocalDateTime.now();
     }
+
+    void marquerLue() {
+        lue = true;
+    }
 }

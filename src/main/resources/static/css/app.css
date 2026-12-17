@@ -177,3 +177,16 @@ article .gestion:last-child {
 .criteres li {
     list-style: none;
 }
+
+/* notification non lue : liseré de la couleur principale */
+article.non-lue {
+    border-left: 4px solid var(--pico-primary);
+}
+
+.nouveau {
+    color: var(--pico-primary);
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+}

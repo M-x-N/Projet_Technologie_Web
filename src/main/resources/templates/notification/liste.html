@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+
+<head th:replace="~{fragments :: head('Notifications')}"></head>
+
+<body>
+    <header th:replace="~{fragments :: navigation}"></header>
+    <main>
+        <h1>Notifications</h1>
+
+        <p th:if="${notifications.empty}">
+            Aucune notification. Vous serez prévenu ici des nouvelles annonces qui correspondent à vos
+            <a th:href="@{/recherches}">recherches sauvegardées</a>.
+        </p>
+
+        <ul class="cartes" th:unless="${notifications.empty}">
+            <li th:each="notification : ${notifications}">
+                <!-- les non lues sont mises en avant -->
+                <article th:classappend="${notification.lue} ? '' : 'non-lue'">
+                    <p th:unless="${notification.lue}" class="nouveau">Nouveau</p>
+                    <h2><a th:href="@{/annonces/{id}(id=${notification.annonce.id})}"
+                           th:text="${notification.annonce.titre}">Titre</a></h2>
+                    <p th:text="|Pour votre recherche « ${notification.recherche.nom} »|">Recherche</p>
+                    <p class="meta" th:text="${#temporals.format(notification.dateCreation, 'dd/MM/yyyy HH:mm')}">Date</p>
+                    <div class="gestion" th:unless="${notification.lue}">
+                        <form th:action="@{/notifications/{id}/lue(id=${notification.id})}" method="post">
+                            <button type="submit">Marquer comme lue</button>
+                        </form>
+                    </div>
+                </article>
+            </li>
+        </ul>
+    </main>
+</body>
+
+</html>
