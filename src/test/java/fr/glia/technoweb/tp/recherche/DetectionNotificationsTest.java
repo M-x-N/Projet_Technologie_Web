@@ -19,6 +19,7 @@ import fr.glia.technoweb.tp.annonce.CriteresRecherche;
 import fr.glia.technoweb.tp.annonce.Etat;
 import fr.glia.technoweb.tp.annonce.FormulaireAnnonce;
 import fr.glia.technoweb.tp.annonce.ModeRemise;
+import fr.glia.technoweb.tp.annonce.ZoneGeo;
 import fr.glia.technoweb.tp.compte.Utilisateur;
 import fr.glia.technoweb.tp.compte.UtilisateurRepository;
 
@@ -34,6 +35,9 @@ class DetectionNotificationsTest {
 
     @Autowired
     private RechercheSauvegardeeRepository rechercheRepository;
+
+    @Autowired
+    private RechercheService rechercheService;
 
     @Autowired
     private NotificationRepository notificationRepository;
@@ -121,5 +125,37 @@ class DetectionNotificationsTest {
                 notificationRepository.findByDestinataireUsernameOrderByDateCreationDescIdDesc("alice");
 
         assertThat(notifications.isEmpty()).isTrue();
+    }
+
+    @Test
+    void supprimerLAnnonceSupprimeSesNotifications() {
+        // on garde l'annonce publiée dans une variable (la ligne "Long id = ..." disparaît)
+        Annonce publiee = annonceService.publier("bob", velo("Lyon"));
+
+        List<Notification> avantSuppression =
+                notificationRepository.findByDestinataireUsernameOrderByDateCreationDescIdDesc("alice");
+        assertThat(avantSuppression).hasSize(1);
+
+        // l'id de L'ANNONCE, pas celui de la recherche
+        annonceService.supprimer("bob", publiee.getId());
+
+        List<Notification> apresSuppression =
+                notificationRepository.findByDestinataireUsernameOrderByDateCreationDescIdDesc("alice");
+        assertThat(apresSuppression).isEmpty();
+        assertThat(annonceRepository.existsById(publiee.getId())).isFalse();
+    }
+
+    @Test
+    @WithMockUser(username = "alice")
+    void supprimerLaRechercheSupprimeSesNotifications() {
+        Utilisateur bob = utilisateurRepository.findByUsername("bob").orElseThrow();
+        Annonce annonce = annonceRepository.save(new Annonce(bob, "Velo", "Velo rouge", Etat.BON_ETAT,
+                new ZoneGeo("Lyon", "Une region", "France"), Set.of("velo"), Set.of(ModeRemise.MAIN_PROPRE)));
+        notificationRepository.save(new Notification(velosALyon, annonce));
+
+        rechercheService.supprimer("alice", velosALyon.getId());
+
+        assertThat(notificationRepository.count()).isEqualTo(0);
+        assertThat(rechercheRepository.existsById(velosALyon.getId())).isFalse();
     }
 }

@@ -20,6 +20,7 @@ public class RechercheService {
 
     private final RechercheSauvegardeeRepository rechercheRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final NotificationRepository notificationRepository;
 
     @Transactional
     @PreAuthorize("authentication.name == #username")
@@ -56,6 +57,9 @@ public class RechercheService {
     @Transactional
     @PreAuthorize("authentication.name == #username")
     public void supprimer(String username, Long id) {
-        rechercheRepository.delete(trouverPourProprietaire(username, id));
+        RechercheSauvegardee recherche = trouverPourProprietaire(username, id);
+        // les notifications pointent vers la recherche : elles partent avec elle
+        notificationRepository.deleteByRechercheId(id);
+        rechercheRepository.delete(recherche);
     }
 }
