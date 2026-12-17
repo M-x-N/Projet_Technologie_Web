@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -47,6 +48,13 @@ public class ConversationApiController {
             @Valid @RequestBody MessageRequete requete, Principal utilisateur) {
         conversationService.envoyer(utilisateur.getName(), id, requete.contenu());
         return cree(conversationService.consulter(utilisateur.getName(), id));
+    }
+
+    @PutMapping(path = "/{id}/statut", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ConversationModel changerStatut(@PathVariable Long id, @Valid @RequestBody FormulaireStatut formulaire,
+            Principal utilisateur) {
+        conversationService.changerStatutDuDon(utilisateur.getName(), id, formulaire.getStatut());
+        return assembler.complet(conversationService.consulter(utilisateur.getName(), id));
     }
 
     @PostMapping(path = "/annonces/{annonceId}", consumes = MediaType.APPLICATION_JSON_VALUE)

@@ -24,12 +24,12 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
             """)
     List<Conversation> chargerMessages(@Param("conversations") List<Conversation> conversations);
 
-    @EntityGraph(attributePaths = { "interesse", "annonce", "annonce.auteur", "lot", "lot.donneur",
+    @EntityGraph(attributePaths = { "interesse", "annonce", "annonce.auteur", "lot", "lot.donneur", "lot.annonces",
             "messages", "messages.expediteur" })
     Optional<Conversation> findDetailById(Long id);
 
     // jointures externes : une conversation porte sur une annonce ou sur un lot
-    @EntityGraph(attributePaths = { "interesse", "annonce", "annonce.auteur", "lot", "lot.donneur",
+    @EntityGraph(attributePaths = { "interesse", "annonce", "annonce.auteur", "lot", "lot.donneur", "lot.annonces",
             "messages", "messages.expediteur" })
     @Query("""
             select c from Conversation c join c.interesse i left join c.annonce a left join a.auteur aa left join c.lot l
