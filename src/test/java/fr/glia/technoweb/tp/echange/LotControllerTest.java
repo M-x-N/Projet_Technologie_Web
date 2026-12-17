@@ -26,6 +26,7 @@ import fr.glia.technoweb.tp.annonce.Annonce;
 import fr.glia.technoweb.tp.annonce.AnnonceRepository;
 import fr.glia.technoweb.tp.annonce.Etat;
 import fr.glia.technoweb.tp.annonce.ModeRemise;
+import fr.glia.technoweb.tp.annonce.StatutAnnonce;
 import fr.glia.technoweb.tp.annonce.ZoneGeo;
 import fr.glia.technoweb.tp.compte.Utilisateur;
 import fr.glia.technoweb.tp.compte.UtilisateurRepository;
@@ -203,5 +204,43 @@ class LotControllerTest {
         mockMvc.perform(get("/annonces/" + poussette.getId()).accept(MediaType.TEXT_HTML))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("/lots/nouveau"))));
+    }
+
+    @Test
+    @WithMockUser("alice")
+    void leDonneurChangeLeStatutDeSonLot() throws Exception {
+        mockMvc.perform(post("/lots/" + lot.getId() + "/statut").with(csrf()).param("statut", "RESERVEE"))
+                .andExpect(redirectedUrl("/lots/" + lot.getId()));
+
+        assertThat(annonceRepository.findById(velo.getId()).orElseThrow().getStatut())
+                .isEqualTo(StatutAnnonce.RESERVEE);
+    }
+
+    @Test
+    @WithMockUser("bob")
+    void unAutreUtilisateurNePeutPasChangerLeStatut() throws Exception {
+        mockMvc.perform(post("/lots/" + lot.getId() + "/statut").with(csrf()).param("statut", "DONNEE"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser("alice")
+    void changerLeStatutSansJetonCsrfEstRefuse() throws Exception {
+        mockMvc.perform(post("/lots/" + lot.getId() + "/statut").param("statut", "DONNEE"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser("alice")
+    void lePageDuLotProposeLesStatutsAuDonneur() throws Exception {
+        mockMvc.perform(get("/lots/" + lot.getId()).accept(MediaType.TEXT_HTML))
+                .andExpect(content().string(containsString("/lots/" + lot.getId() + "/statut")));
+    }
+
+    @Test
+    @WithMockUser("bob")
+    void lePageDuLotNeProposePasLesStatutsAUnAutre() throws Exception {
+        mockMvc.perform(get("/lots/" + lot.getId()).accept(MediaType.TEXT_HTML))
+                .andExpect(content().string(not(containsString("/lots/" + lot.getId() + "/statut"))));
     }
 }

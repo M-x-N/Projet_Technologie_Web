@@ -26,6 +26,15 @@
             <p th:if="${#authentication != null and #authentication.name == lot.donneur.username}">
                 <a th:href="@{/lots/{id}/edition(id=${lot.id})}">Modifier le lot</a>
             </p>
+            <form th:if="${#authentication != null and #authentication.name == lot.donneur.username}"
+                  th:action="@{/lots/{id}/statut(id=${lot.id})}" method="post">
+                <label for="statut">Statut du lot</label>
+                <select id="statut" name="statut">
+                    <option th:each="s : ${T(fr.glia.technoweb.tp.annonce.StatutAnnonce).values()}"
+                            th:value="${s}" th:text="#{'statut.' + ${s}}" th:selected="${s == lot.statut()}">Statut</option>
+                </select>
+                <button type="submit">Changer le statut</button>
+            </form>
             <form th:replace="~{conversation/contact :: contact('lots', ${lot.id}, ${lot.donneur.username})}"></form>
         </article>
 

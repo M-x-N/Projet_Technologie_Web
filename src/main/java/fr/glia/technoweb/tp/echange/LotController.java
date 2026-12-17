@@ -82,6 +82,13 @@ class LotController {
         return formulaire(model, utilisateur.getName(), id);
     }
 
+    @PostMapping("/{id}/statut")
+    String changerStatut(@PathVariable Long id, @Valid @ModelAttribute FormulaireStatut formulaireStatut,
+            Principal utilisateur) {
+        lotService.changerStatut(utilisateur.getName(), id, formulaireStatut.getStatut());
+        return "redirect:/lots/" + id;
+    }
+
     private String formulaire(Model model, String username, Long lotId) {
         model.addAttribute("lotId", lotId);
         model.addAttribute("annoncesProposees", lotService.annoncesProposables(username, lotId));

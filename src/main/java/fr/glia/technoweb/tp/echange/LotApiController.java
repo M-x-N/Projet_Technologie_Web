@@ -58,4 +58,11 @@ public class LotApiController {
                 formulaire.getAnnonceIds());
         return assembler.toCompleteModel(lotService.trouver(id));
     }
+
+    @PutMapping(path = "/{id}/statut", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public LotModel changerStatut(@PathVariable Long id, @Valid @RequestBody FormulaireStatut formulaire,
+            Principal utilisateur) {
+        lotService.changerStatut(utilisateur.getName(), id, formulaire.getStatut());
+        return assembler.toCompleteModel(lotService.trouver(id));
+    }
 }
