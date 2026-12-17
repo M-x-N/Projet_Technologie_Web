@@ -54,6 +54,15 @@ public class RechercheService {
         return recherche;
     }
 
+    // valeur imposée (API) plutôt que basculée (formulaire HTML) : rejouer la requête ne change rien
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public RechercheSauvegardee activerNotifications(String username, Long id, boolean actives) {
+        RechercheSauvegardee recherche = trouverPourProprietaire(username, id);
+        recherche.activerNotifications(actives);
+        return recherche;
+    }
+
     @Transactional
     @PreAuthorize("authentication.name == #username")
     public void supprimer(String username, Long id) {
