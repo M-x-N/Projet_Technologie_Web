@@ -36,6 +36,8 @@ Application autonome permettant à des personnes de donner des objets sous forme
 
 **Interface web** : application web simple (HTML rendu côté serveur avec Thymeleaf).
 
+**Production** : PostgreSQL, migrations Flyway, sessions en base, reverse proxy, ETag / `Cache-Control`, pagination.
+
 **Multi-clients** : mêmes ressources accessibles en HTML et en JSON/HAL (négociation de contenu, hypermédia) pour faciliter l'intégration de clients spécifiques.
 
 ## Stack technique
@@ -53,7 +55,7 @@ Technologies
 - Spring Mail
 - Bean Validation
 - H2
-- PostgreSQL
+- PostgreSQL + Flyway (migrations)
 - Lombok
 - Spring Boot Actuator
 - Maven (wrapper `mvnw`)
@@ -106,7 +108,7 @@ Configuration commune dans `src/main/resources/application.properties`, complét
 | Profil         | Fichier                       | Usage                                                                                                                 |
 | -------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `dev` (défaut) | `application-dev.properties`  | Développement local : base H2 en mémoire, console H2 (`/h2-console`), schéma recréé à chaque démarrage                |
-| `prod`         | `application-prod.properties` | Déploiement : PostgreSQL, schéma validé (jamais modifié automatiquement), sessions en base, derrière un reverse proxy |
+| `prod`         | `application-prod.properties` | Déploiement : PostgreSQL, schéma créé par Flyway puis validé par Hibernate, sessions en base, derrière un reverse proxy |
 
 Le profil prod se règle par variables d'environnement :
 
@@ -116,6 +118,8 @@ Le profil prod se règle par variables d'environnement :
 | `DB_USER`                                              | Utilisateur de la base                                      | oui         |
 | `DB_PASSWORD`                                          | Mot de passe de la base                                     | oui         |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD` | Serveur SMTP pour les notifications                         | non         |
+
+Migrations : `src/main/resources/db/migration/V*__*.sql`, appliquées au démarrage en prod. Une entité modifiée exige une nouvelle migration (`MigrationsFlywayTest` vérifie le schéma).
 
 Reverse proxy : en prod, `server.forward-headers-strategy=framework` fait lire à l'application les en-têtes `X-Forwarded-*` ; le HTTPS est géré en amont.
 
