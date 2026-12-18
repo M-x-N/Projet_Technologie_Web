@@ -6,6 +6,7 @@ package compte {
         username : String
         email : String
         passwordHash : String
+        notificationsEmail : boolean
     }
 }
 
@@ -44,17 +45,19 @@ package annonce {
 }
 
 package recherche {
-    class CriteresRecherche {
-        motsCles : Set<String>
-        zone : ZoneGeo [0..1]
-        etats : Etat [*]
-        modesRemise : ModeRemise [*]
+    class CriteresSauvegardes <<embeddable>> {
+        texte : String [0..1]
+        motCle : String [0..1]
+        ville : String [0..1]
+        region : String [0..1]
+        etat : Etat [0..1]
+        modeRemise : ModeRemise [0..1]
     }
 
     class RechercheSauvegardee {
         nom : String
-        notificationsActivees : boolean
-        dateDerniereVerification : LocalDateTime
+        notificationsActives : boolean
+        dateCreation : LocalDateTime
     }
 
     class Notification {
@@ -91,13 +94,14 @@ Annonce "0..*" --> "1..1" Etat
 Annonce "0..*" --> "1..1" Utilisateur : auteur
 Annonce "0..*" --> "1..*" ModeRemise
 Annonce "0..*" --> "1..1" StatutAnnonce
-RechercheSauvegardee "1..1" *--> "1..1" CriteresRecherche
+RechercheSauvegardee "1..1" *--> "1..1" CriteresSauvegardes : criteres
 RechercheSauvegardee "0..*" --> "1..1" Utilisateur : proprietaire
 Notification "0..*" --> "1..1" Annonce : annonce
 Notification "0..*" --> "1..1" RechercheSauvegardee : recherche
+Notification "0..*" --> "1..1" Utilisateur : destinataire
 Favori "0..*" --> "1..1" Utilisateur : utilisateur
 Favori "0..*" --> "1..1" Annonce : annonce
-Lot "0..1" --> "2..*" Annonce : annonces
+Lot "0..1" --> "1..*" Annonce : annonces
 Lot "0..*" --> "1..1" Utilisateur : donneur
 Conversation "0..*" --> "1..1" Utilisateur : interesse
 Conversation "0..*" --> "0..1" Annonce : annonce
@@ -107,7 +111,14 @@ Message "0..*" --> "1..1" Utilisateur : expediteur
 
 note bottom of Notification
   Destinataire = proprietaire de la recherche.
-  Au plus une notification par couple (recherche, annonce).
+  Creee a la publication de l'annonce, si elle correspond aux
+  criteres d'une recherche active d'une autre personne :
+  au plus une notification par couple (recherche, annonce).
+end note
+
+note right of CriteresSauvegardes
+  Copie des criteres de recherche des annonces
+  (CriteresRecherche) ; un critere absent ne filtre pas.
 end note
 
 note bottom of Favori
