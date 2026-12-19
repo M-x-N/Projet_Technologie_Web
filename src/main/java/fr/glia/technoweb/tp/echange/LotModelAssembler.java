@@ -3,6 +3,8 @@ package fr.glia.technoweb.tp.echange;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
+import java.util.Comparator;
+
 import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.hateoas.server.RepresentationModelAssembler;
 import org.springframework.stereotype.Component;
@@ -22,7 +24,8 @@ class LotModelAssembler implements RepresentationModelAssembler<Lot, LotModel> {
 
     LotModel toCompleteModel(Lot lot) {
         LotModel model = ajouterLiens(new LotModel(lot, true), lot);
-        for (Annonce annonce : lot.getAnnonces()) {
+        // l'ensemble n'a pas d'ordre : on trie pour une représentation (et un ETag) stables
+        for (Annonce annonce : lot.getAnnonces().stream().sorted(Comparator.comparing(Annonce::getId)).toList()) {
             model.add(linkTo(methodOn(AnnonceApiController.class).afficher(annonce.getId())).withRel(IanaLinkRelations.ITEM));
         }
         return model;

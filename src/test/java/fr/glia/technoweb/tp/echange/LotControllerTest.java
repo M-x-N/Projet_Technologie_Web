@@ -243,4 +243,14 @@ class LotControllerTest {
         mockMvc.perform(get("/lots/" + lot.getId()).accept(MediaType.TEXT_HTML))
                 .andExpect(content().string(not(containsString("/lots/" + lot.getId() + "/statut"))));
     }
+
+    @Test
+    @WithMockUser("alice")
+    void changerLeStatutDUnLotDejaDonneRenvoie409() throws Exception {
+        mockMvc.perform(post("/lots/" + lot.getId() + "/statut").with(csrf()).param("statut", "DONNEE"))
+                .andExpect(redirectedUrl("/lots/" + lot.getId()));
+
+        mockMvc.perform(post("/lots/" + lot.getId() + "/statut").with(csrf()).param("statut", "DISPONIBLE"))
+                .andExpect(status().isConflict());
+    }
 }

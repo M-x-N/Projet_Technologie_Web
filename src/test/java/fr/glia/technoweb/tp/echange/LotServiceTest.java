@@ -171,4 +171,27 @@ class LotServiceTest {
         assertThat(annonceRepository.findById(velo.getId()).orElseThrow().getStatut())
                 .isEqualTo(StatutAnnonce.DISPONIBLE);
     }
+
+    @Test
+    void changerLeStatutDUnLotDejaDonneEstRefuse() {
+        Lot lot = lotService.creer("alice", "Affaires d'enfant", "Un lot", Set.of(velo.getId(), poussette.getId()));
+        lotService.changerStatut("alice", lot.getId(), StatutAnnonce.DONNEE);
+
+        assertThatThrownBy(() -> lotService.changerStatut("alice", lot.getId(), StatutAnnonce.DISPONIBLE))
+                .isInstanceOf(StatutLotNonModifiableException.class);
+        assertThat(lotService.trouver(lot.getId()).statut()).isEqualTo(StatutAnnonce.DONNEE);
+    }
+
+    @Test
+    void donnerUnLotDontUneAnnonceEstDejaDonneeDonneLesAutres() {
+        Lot lot = lotService.creer("alice", "Affaires d'enfant", "Un lot", Set.of(velo.getId(), poussette.getId()));
+        annonceRepository.findById(velo.getId()).ifPresent(a -> {
+            org.springframework.test.util.ReflectionTestUtils.setField(a, "statut", StatutAnnonce.DONNEE);
+            annonceRepository.save(a);
+        });
+
+        lotService.changerStatut("alice", lot.getId(), StatutAnnonce.DONNEE);
+
+        assertThat(lotService.trouver(lot.getId()).statut()).isEqualTo(StatutAnnonce.DONNEE);
+    }
 }
