@@ -65,7 +65,15 @@ public class LotService {
         if (!lot.getDonneur().getUsername().equals(username)) {
             throw new AccessDeniedException("Seul le donneur peut changer le statut de son lot");
         }
-        lot.getAnnonces().forEach(a -> annonceService.changerStatut(username, a.getId(), statut));
+        boolean uneAnnonceDejaDonnee = lot.getAnnonces().stream()
+                .anyMatch(a -> a.getStatut() == StatutAnnonce.DONNEE);
+        // un don est définitif : seul « Donné » reste applicable, aux annonces pas encore données
+        if (uneAnnonceDejaDonnee && statut != StatutAnnonce.DONNEE) {
+            throw new StatutLotNonModifiableException("Une annonce de ce lot a déjà été donnée");
+        }
+        lot.getAnnonces().stream()
+                .filter(a -> a.getStatut() != StatutAnnonce.DONNEE)
+                .forEach(a -> annonceService.changerStatut(username, a.getId(), statut));
         return lot;
     }
 
