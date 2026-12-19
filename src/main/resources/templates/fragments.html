@@ -22,6 +22,9 @@
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/annonces/nouvelle}">Publier</a></li>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/annonces/miennes}">Mes annonces</a></li>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/recherches}">Mes recherches</a></li>
+                <!-- nombre de non lues fourni par NotificationsAdvice -->
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/notifications}"
+                        th:text="${nombreNotificationsNonLues != null and nombreNotificationsNonLues > 0} ? |Notifications (${nombreNotificationsNonLues})| : 'Notifications'">Notifications</a></li>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/favoris}">Mes favoris</a></li>
                 <li sec:authorize="isAuthenticated()"><a th:href="@{/conversations}">Messages</a></li>
                 <li sec:authorize="isAnonymous()"><a th:href="@{/login}">Connexion</a></li>

@@ -66,4 +66,8 @@ public class RechercheSauvegardee {
     void basculerNotifications() {
         notificationsActives = !notificationsActives;
     }
+
+    void activerNotifications(boolean actives) {
+        notificationsActives = actives;
+    }
 }

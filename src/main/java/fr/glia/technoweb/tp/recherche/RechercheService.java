@@ -20,6 +20,7 @@ public class RechercheService {
 
     private final RechercheSauvegardeeRepository rechercheRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final NotificationRepository notificationRepository;
 
     @Transactional
     @PreAuthorize("authentication.name == #username")
@@ -53,9 +54,21 @@ public class RechercheService {
         return recherche;
     }
 
+    // valeur imposée (API) plutôt que basculée (formulaire HTML) : rejouer la requête ne change rien
+    @Transactional
+    @PreAuthorize("authentication.name == #username")
+    public RechercheSauvegardee activerNotifications(String username, Long id, boolean actives) {
+        RechercheSauvegardee recherche = trouverPourProprietaire(username, id);
+        recherche.activerNotifications(actives);
+        return recherche;
+    }
+
     @Transactional
     @PreAuthorize("authentication.name == #username")
     public void supprimer(String username, Long id) {
-        rechercheRepository.delete(trouverPourProprietaire(username, id));
+        RechercheSauvegardee recherche = trouverPourProprietaire(username, id);
+        // les notifications pointent vers la recherche : elles partent avec elle
+        notificationRepository.deleteByRechercheId(id);
+        rechercheRepository.delete(recherche);
     }
 }
