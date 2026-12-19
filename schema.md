@@ -21,7 +21,7 @@ Un formulaire HTML n'envoyant que `GET` et `POST`, les actions sans verbe HTML s
 | Notification                  | `/notifications/{id}`                                                                   | `GET`, `PATCH` (JSON `{"lue":true}` ; `{"lue":false}` → `400`)                                        | `application/hal+json`                       | destinataire seul                              |
 | Marquage comme lue            | `/notifications/{id}/lue`                                                               | `POST`                                                                                                | `text/html` (redirection)                    | destinataire seul                              |
 
-Valeurs des critères : `etat` ∈ `NEUF`, `TRES_BON_ETAT`, `BON_ETAT`, `USE`, `POUR_PIECES` ; `modeRemise` ∈ `MAIN_PROPRE`, `ENVOI`.
+Valeurs des critères : `etat` parmi `NEUF`, `TRES_BON_ETAT`, `BON_ETAT`, `USE`, `POUR_PIECES` ; `modeRemise` parmi `MAIN_PROPRE`, `ENVOI`.
 
 Liens hypermédia (HAL) :
 

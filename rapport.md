@@ -1,8 +1,4 @@
-# Rapport
-
-> Brouillon à coller dans le rapport PDF commun : partie « comptes et échanges » (Maximilien Goujon),
-> puis partie « annonces, recherche et notifications » (Kilian Giraud).
-> Les URL, méthodes et représentations par ressource sont dans `tp/schema.md` (à joindre en annexe).
+# Partie comptes et échanges (Maximilien Goujon)
 
 ## 1. Périmètre
 
@@ -87,9 +83,7 @@ Liens HAL (`self`, `lots`, `donneur`, `item`, `annonce`, `interesse`…) et pagi
 - Pas de suppression de lot ni de conversation.
 - Tests sur H2 ; PostgreSQL validé à la main.
 
----
-
-# Partie annonces, recherche et notifications
+# Partie annonces, recherche et notifications (Kilian Giraud)
 
 ## 1. Périmètre
 
