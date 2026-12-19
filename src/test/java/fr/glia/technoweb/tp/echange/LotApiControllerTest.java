@@ -196,4 +196,38 @@ class LotApiControllerTest {
                         .accept(MediaTypes.HAL_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    @WithMockUser("alice")
+    void changerLeStatutDUnLotDejaDonneRenvoie409() throws Exception {
+        mockMvc.perform(put("/lots/{id}/statut", lot.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaTypes.HAL_JSON).content("{\"statut\":\"DONNEE\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/lots/{id}/statut", lot.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaTypes.HAL_JSON).content("{\"statut\":\"DISPONIBLE\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void lesLiensItemDUnLotSontTriesParIdentifiant() throws Exception {
+        Utilisateur alice = utilisateurRepository.findByUsername("alice").orElseThrow();
+        Set<Annonce> annonces = new java.util.HashSet<>();
+        for (int i = 0; i < 8; i++) {
+            annonces.add(annonceRepository.save(annonce(alice, "Objet " + i)));
+        }
+        Lot grand = lotRepository.save(new Lot("Grand lot", "Beaucoup d'objets", alice, annonces));
+
+        String corps = mockMvc.perform(get("/lots/{id}", grand.getId()).accept(MediaTypes.HAL_JSON))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"item\":\\[(.*?)\\]").matcher(corps);
+        assertThat(m.find()).isTrue();
+        java.util.regex.Matcher h = java.util.regex.Pattern.compile("/annonces/(\\d+)").matcher(m.group(1));
+        while (h.find()) {
+            ids.add(Long.valueOf(h.group(1)));
+        }
+        assertThat(ids).hasSize(8).isSorted();
+    }
 }
