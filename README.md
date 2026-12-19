@@ -9,16 +9,18 @@ Application autonome permettant à des personnes de donner des objets sous forme
 
 ## Sommaire
 
-- [Fonctionnalités](#fonctionnalités)
-- [Stack technique](#stack-technique)
-- [Prérequis](#prérequis)
-- [Démarrage rapide](#démarrage-rapide)
-- [Configuration](#configuration)
-- [Architecture](#architecture)
-- [Schéma](#schéma)
-- [Tests](#tests)
-- [Équipe](#équipe)
-- [Livrables](#livrables)
+- [TP Technologie Web - Plateforme de dons](#tp-technologie-web---plateforme-de-dons)
+  - [Membres du groupe](#membres-du-groupe)
+  - [Sommaire](#sommaire)
+  - [Fonctionnalités](#fonctionnalités)
+  - [Stack technique](#stack-technique)
+  - [Prérequis](#prérequis)
+  - [Démarrage rapide](#démarrage-rapide)
+  - [Configuration](#configuration)
+  - [Architecture](#architecture)
+  - [Schéma](#schéma)
+  - [Tests](#tests)
+  - [Livrables](#livrables)
 
 ## Fonctionnalités
 
@@ -139,14 +141,17 @@ Organisation :
 
 ## Schéma
 
-| Ressource               | URL                                              | Méthodes                       | Représentations                     |
-| ----------------------- | ------------------------------------------------ | ------------------------------ | ----------------------------------- |
-| Annonces                | `/annonces`                                      | `GET`, `POST`                  | `text/html`, `application/hal+json` |
-| Annonce                 | `/annonces/{id}`                                 | `GET`, `PUT`, `DELETE`         | `text/html`, `application/hal+json` |
-| Recherche d'annonces    | `/annonces?motsCles=…&zone=…&etat=…`             | `GET`                          | `text/html`, `application/hal+json` |
-| Recherches sauvegardées | `/recherches`                                    | `GET`, `POST`, `DELETE`        | `text/html`, `application/hal+json` |
+| Ressource               | URL                                   | Méthodes                                  | Représentations                     |
+| ----------------------- | ------------------------------------- | ----------------------------------------- | ----------------------------------- |
+| Annonces (recherche)    | `/annonces?motCle=…&ville=…&etat=…`   | `GET`, `POST` (formulaire)                | `text/html`, `application/hal+json` |
+| Annonce                 | `/annonces/{id}`                      | `GET`, `POST` (formulaire)                | `text/html`, `application/hal+json` |
+| Recherches sauvegardées | `/recherches`, `/recherches/{id}`     | `GET`, `POST`, `PATCH`, `DELETE`          | `text/html`, `application/hal+json` |
+| Notifications           | `/notifications`, `/notifications/{id}` | `GET`, `PATCH`                          | `text/html`, `application/hal+json` |
+| Lots                    | `/lots`, `/lots/{id}`                 | `GET`, `POST`, `PUT`                      | `text/html`, `application/hal+json` |
+| Favoris                 | `/favoris`, `/favoris/{annonceId}`    | `GET`, `PUT`, `DELETE`                    | `text/html`, `application/hal+json` |
+| Conversations           | `/conversations`, `/conversations/{id}` | `GET`, `POST`, `PUT`                    | `text/html`, `application/hal+json` |
 
-Le détail des ressources des comptes et des échanges (utilisateurs, lots, favoris, conversations) est dans [schema.md](schema.md).
+Le détail de chaque ressource (URL exactes, méthodes, corps JSON, liens HAL, accès) est dans [schema.md](schema.md).
 
 Les clients choisissent la représentation via l'en-tête `Accept` (négociation de contenu) ; les ressources exposent leurs liens (hypermédia) pour guider les clients.
 
